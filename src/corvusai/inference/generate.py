@@ -1,15 +1,13 @@
-"""Autoregressive byte-level generation from a trusted local checkpoint."""
+"""One-shot generation from a trusted local checkpoint."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import torch
 
-from corvusai.models.transformer import CorvusTransformer, ModelConfig
-from corvusai.tokenization.bpe import ByteBPE
+from corvusai.inference.brain import BrainSession
 
 
 def generate(
@@ -26,39 +24,11 @@ def generate(
         raise ValueError("max_new_tokens must be nonnegative")
     if temperature <= 0:
         raise ValueError("temperature must be positive")
-    target = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    # Only load checkpoints from trusted sources.
-    state = torch.load(checkpoint, map_location=target, weights_only=True)
-    config = ModelConfig(**state["config"])
-    tokenizer = None
-    if state.get("format") in ("corvus-bpe-checkpoint-v1", "corvus-bpe-checkpoint-v2"):
-        if tokenizer_path is None:
-            raise ValueError("BPE checkpoint requires --tokenizer")
-        digest = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
-        if digest != state["tokenizer_sha256"]:
-            raise ValueError("Tokenizer SHA-256 does not match checkpoint")
-        tokenizer = ByteBPE.load(tokenizer_path)
-        if tokenizer.vocab_size != config.vocab_size:
-            raise ValueError("Tokenizer vocabulary does not match model")
-    elif config.vocab_size != 256:
-        raise ValueError("Legacy checkpoints require byte vocabulary of size 256")
-    model = CorvusTransformer(config).to(target)
-    model.load_state_dict(state["model"])
-    model.eval()
-    generator = torch.Generator(device=target).manual_seed(seed)
-    sequence = tokenizer.encode(prompt) if tokenizer else list(prompt.encode("utf-8"))
-    if not sequence:
-        raise ValueError("Prompt must not be empty")
-    with torch.inference_mode():
-        for _ in range(max_new_tokens):
-            context = torch.tensor([sequence[-config.context_length:]], dtype=torch.long,
-                                   device=target)
-            logits = model(context)[0, -1] / temperature
-            probs = torch.softmax(logits, dim=-1)
-            next_token = int(torch.multinomial(probs, 1, generator=generator))
-            sequence.append(next_token)
-    result = tokenizer.decode_bytes(sequence) if tokenizer else bytes(sequence)
-    return result.decode("utf-8", errors="replace")
+    target = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    session = BrainSession(checkpoint, tokenizer_path=tokenizer_path, device=target)
+    return session.complete(
+        prompt, max_new_tokens=max_new_tokens, temperature=temperature, seed=seed,
+    )
 
 
 def main() -> None:

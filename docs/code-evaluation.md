@@ -22,10 +22,11 @@ Use a held-out benchmark. Never train on evaluation prompts or references.
 python -m corvusai.evaluation.code --benchmark benchmarks/python.jsonl --checkpoint checkpoints/bpe/latest.pt --tokenizer checkpoints/tokenizer.json --output reports/v0.9.json --max-new-tokens 80 --seed 42 --device cpu
 ```
 
-For byte-level checkpoints, omit `--tokenizer`. The evaluation uses the
-existing generation path, checks checkpoint/tokenizer compatibility, and
-writes a JSON report containing hashes, parameters, per-task completions,
-and aggregate metrics.
+For byte-level checkpoints, omit `--tokenizer`. For legacy or modern BPE
+checkpoints, pass the tokenizer used for training. Evaluation uses the same
+local inference path as CorvusBrain, checks checkpoint/tokenizer compatibility,
+and writes a JSON report with hashes, parameters, per-task completions, and
+aggregate metrics.
 
 **Metrics:** `syntax_valid_rate` measures whether Python can parse the
 entire prompt plus completion; `exact_match_rate` measures literal
