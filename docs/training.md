@@ -162,9 +162,9 @@ The training comparison CLI now reports `best_validation_step`,
 `validation_evaluations` for runs with held-out measurements.
 The best step minimizes validation loss across recorded evaluation
 steps, independently of the `--warmup` exclusion used for throughput
-statistics. It is not necessarily the final checkpoint: the BPE trainer
-still writes only `latest.pt` and does not preserve a separate
-best-validation checkpoint. Compare validation losses only for
+statistics. It is not necessarily the final step: with held-out validation enabled,
+the BPE trainer saves the best evaluated checkpoint as `best.pt` and the
+most recent state as `latest.pt` for resuming. Compare validation losses only for
 compatible tokenizers and held-out datasets; the CLI warns when the
 validation dataset fingerprint is missing or differs.
 
