@@ -47,3 +47,47 @@ syntax tree for exactly `a <expected operator> b`. It never executes generated
 code. The result demonstrates this **template-completion** task, not free-form
 Python generation, novel instruction following, or general coding ability.
 Exact results and timing may vary with the hardware and PyTorch version.
+
+## Portable GGUF variant
+
+Train a **new** model with the merge-free byte tokenizer. This variant
+includes unwrapped completions and FoxLLM's single-user-turn ChatML fallback
+in its training inputs, and uses a 160-token context. Existing BPE weights
+with learned merges are deliberately rejected by the exporter.
+
+```sh
+python examples/arithmetic_demo.py --byte-tokenizer --steps 1200 --output checkpoints/arithmetic-gguf
+python examples/export_byte_gguf.py --checkpoint checkpoints/arithmetic-gguf/model/best.pt --tokenizer checkpoints/arithmetic-gguf/tokenizer.json --output checkpoints/arithmetic-gguf/CorvusBrain-Arithmetic-F32.gguf
+```
+
+The exporter writes GGUF v3 with the Llama tensor layout and F32 weights.
+Its GPT-2 byte vocabulary preserves CorvusBrain's raw byte IDs because
+there are no merges to cross pre-tokenization boundaries. BOS and EOS are
+not inserted automatically. Byte ID 0 is an end-of-generation fallback;
+NUL is not part of this text demo. The file embeds its tokenizer, so the
+separate tokenizer JSON is only needed to export the weights.
+
+### Verified example on Linux
+
+- On the `llama.cpp` revision used by FoxLLM, `b10903`, all 28 tested
+  prefixes matched PyTorch's token IDs. With an F32 KV cache the maximum
+  absolute difference in the next-token logits was about `1.12e-5`.
+- The Dart GGUF file inspector from FoxLLM accepted the generated file.
+  On Linux its native bridge completed **24/24** raw prompts and **22/24**
+  single-turn ChatML prompts correctly; the two chat misses were
+  multiplications predicted as addition. These are first-line AST checks,
+  not execution of model output.
+- The Android UI, multi-turn chat and CUDA were not tested. No particular
+  model quality is implied outside this controlled task.
+
+For a FoxLLM trial, import the `.gguf` from the local model library and start
+a new local conversation without a long system prompt or history. Use a
+short input with this structure (no Markdown fences needed):
+
+```python
+def example_749(a, b):
+    """Add the two arguments."""
+    return a
+```
+
+The desired completion starts with `+ b`, not a natural-language answer.

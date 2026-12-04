@@ -41,6 +41,11 @@ def tasks():
     return groups
 
 
+def chat_prompt(prompt):
+    """Match FoxLLM's single-turn ChatML fallback with no system message."""
+    return f"<|im_start|>user\n{prompt.rstrip()}<|im_end|>\n<|im_start|>assistant\n"
+
+
 def matches_operation(source, expected):
     try:
         tree = ast.parse(source)
@@ -65,6 +70,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("checkpoints/arithmetic-demo"))
     parser.add_argument("--steps", type=int, default=600)
+    parser.add_argument("--byte-tokenizer", action="store_true",
+                        help="Use 256 raw byte tokens without BPE merges for GGUF export")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be positive")
@@ -82,7 +89,11 @@ def main():
         folder.mkdir()
         sources = []
         for i, (prompt, symbol, _) in enumerate(split):
-            source = f"{prompt}{symbol} b\n".encode()
+            raw = f"{prompt}{symbol} b\n"
+            if args.byte_tokenizer:
+                chat = f"{chat_prompt(prompt)}{symbol} b\n"
+                raw = (raw + chat) * 2
+            source = raw.encode()
             (folder / f"task_{i:03}.py").write_bytes(source)
             sources.append(source)
         if name == "train":
@@ -91,12 +102,12 @@ def main():
 
     tokenizer = args.output / "tokenizer.json"
     assert train_sources is not None
-    ByteBPE.train(train_sources, merges=8).save(tokenizer)
+    ByteBPE.train(train_sources, merges=0 if args.byte_tokenizer else 8).save(tokenizer)
     checkpoints = args.output / "model"
     train_bpe(
         split_paths["train"], tokenizer, checkpoints, steps=args.steps,
         validation_corpus=split_paths["validation"], eval_every=min(25, args.steps),
-        context_length=43, batch_size=12, architecture="modern", width=64,
+        context_length=160 if args.byte_tokenizer else 43, batch_size=12, architecture="modern", width=64,
         heads=4, kv_heads=2, layers=2, seed=42, device="cpu",
     )
 
@@ -111,6 +122,14 @@ def main():
             "expected_operator": symbol,
             "correct": completion.startswith(prompt) and matches_operation(prompt + suffix, op),
         })
+    chat_correct = None
+    if args.byte_tokenizer:
+        chat_correct = 0
+        for i, (prompt, _, op) in enumerate(test):
+            wrapped = chat_prompt(prompt)
+            completion = brain.complete(wrapped, max_new_tokens=12, temperature=0.1, seed=42 + i)
+            suffix = completion[len(wrapped):].partition("\n")[0]
+            chat_correct += completion.startswith(wrapped) and matches_operation(prompt + suffix, op)
     report = {
         "train_tasks": len(train), "validation_tasks": len(validation), "test_tasks": len(test),
         "correct": sum(result["correct"] for result in results),
@@ -123,6 +142,8 @@ def main():
         "wall_seconds": round(time.perf_counter() - started, 2),
         "results": results,
     }
+    if chat_correct is not None:
+        report["single_turn_chat_correct"] = chat_correct
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in report.items() if key != "results"}))
 
