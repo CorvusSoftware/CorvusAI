@@ -51,7 +51,7 @@ Exact results and timing may vary with the hardware and PyTorch version.
 ## Portable GGUF variant
 
 Train a **new** model with the merge-free byte tokenizer. This variant
-includes unwrapped completions and FoxLLM's single-user-turn ChatML fallback
+includes unwrapped completions and single-user-turn ChatML prompts
 in its training inputs, and uses a 160-token context. Existing BPE weights
 with learned merges are deliberately rejected by the exporter.
 
@@ -67,22 +67,25 @@ not inserted automatically. Byte ID 0 is an end-of-generation fallback;
 NUL is not part of this text demo. The file embeds its tokenizer, so the
 separate tokenizer JSON is only needed to export the weights.
 
-### Verified example on Linux
+### Historical interoperability results on Linux
 
-- On the `llama.cpp` revision used by FoxLLM, `b10903`, all 28 tested
+- On `llama.cpp` revision `b10903`, all 28 tested
   prefixes matched PyTorch's token IDs. With an F32 KV cache the maximum
   absolute difference in the next-token logits was about `1.12e-5`.
-- The Dart GGUF file inspector from FoxLLM accepted the generated file.
-  On Linux its native bridge completed **24/24** raw prompts and **22/24**
+- In a historical test using an external GGUF client, its Dart file inspector
+  accepted the generated file. On Linux its native bridge completed **24/24**
+  raw prompts and **22/24**
   single-turn ChatML prompts correctly; the two chat misses were
   multiplications predicted as addition. These are first-line AST checks,
   not execution of model output.
-- The Android UI, multi-turn chat and CUDA were not tested. No particular
-  model quality is implied outside this controlled task.
+- Android, multi-turn chat and CUDA were not tested. No particular model
+  quality is implied outside this controlled task. The historical client is
+  not required to train, export or use the GGUF model.
 
-For a FoxLLM trial, import the `.gguf` from the local model library and start
-a new local conversation without a long system prompt or history. Use a
-short input with this structure (no Markdown fences needed):
+To try the `.gguf` with a compatible local inference runtime, use raw
+completion or a single-user-turn ChatML prompt without a system message
+or conversation history. Use a short input with this structure (no Markdown
+fences needed):
 
 ```python
 def example_749(a, b):
