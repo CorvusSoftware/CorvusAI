@@ -76,11 +76,31 @@ def summarize(path: Path, *, warmup: int = 0) -> dict[str, object]:
             result["best_validation_perplexity"] = best["validation_perplexity"]
     if all("peak_vram_mib" in row for row in measured):
         result["max_peak_vram_mib"] = max(row["peak_vram_mib"] for row in measured)
+    if all("peak_reserved_vram_mib" in row for row in measured):
+        result["max_peak_reserved_vram_mib"] = max(
+            row["peak_reserved_vram_mib"] for row in measured
+        )
+    for key in ("iteration_seconds", "iteration_tokens_per_second", "checkpoint_seconds",
+                "validation_seconds"):
+        if all(key in row for row in measured):
+            values = [row[key] for row in measured]
+            if any(type(value) not in (int, float) or not math.isfinite(value)
+                   or value < 0 for value in values):
+                raise ValueError(f"Invalid {key}")
+            if key.startswith("iteration_") and any(value == 0 for value in values):
+                raise ValueError(f"Invalid {key}")
+            result[f"median_{key}"] = statistics.median(values)
+            if key.endswith("_seconds"):
+                result[f"total_{key}"] = sum(values)
+    if all(type(row.get("checkpoint_saved")) is bool for row in measured):
+        result["checkpoints_saved"] = sum(row["checkpoint_saved"] for row in measured)
     if all("model_parameters" in row for row in measured):
         result["model_parameters"] = measured[-1]["model_parameters"]
     for key in ("device", "architecture", "context_length", "batch_size",
                 "gradient_accumulation", "mixed_precision", "corpus_sha256",
-                "tokenizer_sha256", "validation_sha256"):
+                "tokenizer_sha256", "validation_sha256", "amp_dtype",
+                "activation_checkpointing", "checkpoint_every", "hardware",
+                "torch_version", "cuda_version", "manifest_sha256"):
         values = [record.get(key) for record in records]
         if all(value is not None and value == values[0] for value in values):
             result[key] = values[0]
@@ -96,6 +116,15 @@ def compatibility_warnings(summaries: list[dict[str, object]]) -> list[str]:
                 "gradient_accumulation", "mixed_precision", "corpus_sha256",
                 "tokenizer_sha256", "validation_sha256"):
         values = [summary.get(key) for summary in summaries]
+        if any(value is None for value in values):
+            warnings.append(f"Cannot verify comparable {key}: missing metadata")
+        elif len(set(values)) != 1:
+            warnings.append(f"Runs differ in {key}")
+    for key in ("amp_dtype", "activation_checkpointing", "checkpoint_every",
+                "hardware", "torch_version", "cuda_version", "manifest_sha256"):
+        values = [summary.get(key) for summary in summaries]
+        if all(value is None for value in values):
+            continue
         if any(value is None for value in values):
             warnings.append(f"Cannot verify comparable {key}: missing metadata")
         elif len(set(values)) != 1:

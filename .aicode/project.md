@@ -8,3 +8,5 @@ Dataset preparation: training/prepare.py; manifest verification: training/manife
 BPE: tokenization/bpe.py; pretraining: training/bpe_trainer.py.
 V2 manifests split files; V3 manifests group by explicit repository ID.
 Checkpoints and raw corpora stay local. Keep existing CLI and checkpoint compatibility.
+V1.4 adds checkpoint cadence, modern activation checkpointing and CUDA BF16.
+Defaults and checkpoint formats remain compatible; profile GPU on actual hardware.

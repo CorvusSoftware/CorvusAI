@@ -13,8 +13,8 @@ a tokenizer whose bytes do not match the training tokenizer. Older byte-level
 checkpoints continue to work without a tokenizer argument.
 
 This is a small CPU reference implementation; CUDA is supported by the training
-CLI but has not been benchmarked on the RTX 4060. Resume, mixed precision, and
-multi-file manifest loading are not yet implemented for the BPE trainer.
+CLI but has not been benchmarked on the RTX 4060. Later milestones add resume,
+mixed precision and verified manifest loading; see the sections below.
 
 ## V0.6 — multi-file BPE training
 
@@ -41,7 +41,8 @@ settings or changed data. Use checkpoints from trusted local sources only.
 disabled on CPU. Gradient accumulation divides each microbatch loss by the
 number of microbatches before backward; `--steps` counts optimizer updates.
 The entire tokenized corpus is currently held in CPU RAM. A future release
-will add streaming datasets, validation splits, and larger-model optimizations.
+will add streaming datasets. Held-out validation and verified manifests are
+now supported; see [Data Engine](dataset.md) and [Training Engine](training-engine.md).
 
 ## V0.8 — warmup and cosine decay
 

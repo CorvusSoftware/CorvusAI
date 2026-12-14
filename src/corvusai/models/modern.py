@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
 
 
 @dataclass(frozen=True)
@@ -107,8 +108,11 @@ class ModernBlock(nn.Module):
 
 
 class ModernCorvusTransformer(nn.Module):
-    def __init__(self, config: ModernConfig | None = None) -> None:
+    def __init__(
+        self, config: ModernConfig | None = None, *, activation_checkpointing: bool = False,
+    ) -> None:
         super().__init__()
+        self.activation_checkpointing = activation_checkpointing
         self.config = config if config is not None else ModernConfig()
         self.tokens = nn.Embedding(self.config.vocab_size, self.config.width)
         self.blocks = nn.ModuleList(
@@ -142,9 +146,13 @@ class ModernCorvusTransformer(nn.Module):
         x = self.tokens(tokens)
         new_cache = []
         for index, block in enumerate(self.blocks):
-            x, layer_cache = block(
-                x, positions=positions, cache=cache[index] if cache is not None else None,
-            )
+            if (self.activation_checkpointing and self.training and torch.is_grad_enabled()
+                    and cache is None and not use_cache):
+                x, layer_cache = checkpoint(block, x, positions=positions, use_reentrant=False)
+            else:
+                x, layer_cache = block(
+                    x, positions=positions, cache=cache[index] if cache is not None else None,
+                )
             if use_cache:
                 new_cache.append(layer_cache)
         logits = self.head(self.norm(x))

@@ -107,9 +107,18 @@ def train_bpe(
     validation_corpus: Path | None = None,
     eval_every: int = 0,
     manifest: Path | None = None,
+    checkpoint_every: int = 1,
+    activation_checkpointing: bool = False,
+    amp_dtype: str = "fp16",
 ) -> list[float]:
     if architecture not in ("legacy", "modern"):
         raise ValueError("Unknown architecture")
+    if checkpoint_every < 1:
+        raise ValueError("checkpoint_every must be positive")
+    if activation_checkpointing and architecture != "modern":
+        raise ValueError("Activation checkpointing requires the modern architecture")
+    if amp_dtype not in ("fp16", "bf16"):
+        raise ValueError("Unknown AMP dtype")
     if steps < 1 or context_length < 2 or batch_size < 1 or gradient_accumulation < 1:
         raise ValueError("Invalid training dimensions or gradient accumulation")
     if manifest is not None and validation_corpus is not None:
@@ -121,6 +130,15 @@ def train_bpe(
     target = torch.device(device)
     if target.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested but unavailable")
+    use_amp = mixed_precision and target.type == "cuda"
+    if amp_dtype == "bf16":
+        if not use_amp:
+            raise ValueError("BF16 requires CUDA and mixed precision")
+        with torch.cuda.device(target):
+            if not torch.cuda.is_bf16_supported():
+                raise RuntimeError("CUDA device does not support BF16")
+    precision = amp_dtype if use_amp else "fp32"
+    autocast_dtype = torch.bfloat16 if amp_dtype == "bf16" else torch.float16
     tokenizer_bytes = tokenizer_path.read_bytes()
     tokenizer = ByteBPE.load(tokenizer_path)
     tokenizer_sha256 = hashlib.sha256(tokenizer_bytes).hexdigest()
@@ -154,7 +172,9 @@ def train_bpe(
         config = ModernConfig(vocab_size=tokenizer.vocab_size,
                               context_length=context_length, width=width,
                               heads=heads, layers=layers, kv_heads=kv_heads)
-        model = ModernCorvusTransformer(config).to(target)
+        model = ModernCorvusTransformer(
+            config, activation_checkpointing=activation_checkpointing,
+        ).to(target)
     else:
         config = ModelConfig(vocab_size=tokenizer.vocab_size,
                              context_length=context_length)
@@ -170,8 +190,7 @@ def train_bpe(
         progress = min(1.0, max(0.0, (step - warmup_steps) / max(1, decay_steps - warmup_steps)))
         return 0.1 + 0.9 * (1 + math.cos(math.pi * progress)) / 2
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_multiplier)
-    use_amp = mixed_precision and target.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp and amp_dtype == "fp16")
     output.mkdir(parents=True, exist_ok=True)
     checkpoint = output / "latest.pt"
     metrics_path = output / "metrics.jsonl"
@@ -196,6 +215,13 @@ def train_bpe(
             "warmup_steps": warmup_steps,
             "decay_steps": decay_steps,
         }
+        previous_precision = state.get(
+            "amp_dtype", "fp16" if state.get("mixed_precision") else "fp32",
+        )
+        if previous_precision != precision:
+            raise ValueError("Checkpoint AMP dtype mismatch")
+        if state.get("activation_checkpointing", False) != activation_checkpointing:
+            raise ValueError("Checkpoint activation checkpointing mismatch")
         if state.get("manifest_sha256") != manifest_sha256:
             raise ValueError("Checkpoint dataset manifest mismatch")
         if validation_documents is not None:
@@ -245,6 +271,10 @@ def train_bpe(
         metrics_path.write_text("", encoding="utf-8")
         # A fresh run must not expose a best checkpoint from an earlier run.
         (output / "best.pt").unlink(missing_ok=True)
+    if target.type == "cuda":
+        torch.cuda.synchronize(target)
+        torch.cuda.reset_peak_memory_stats(target)
+    hardware = torch.cuda.get_device_name(target) if target.type == "cuda" else "cpu"
     losses: list[float] = []
     model.train()
     for step in range(completed, steps):
@@ -253,7 +283,7 @@ def train_bpe(
         accumulated = 0.0
         for _ in range(gradient_accumulation):
             batch = _sample(documents, batch_size, context_length, target)
-            with torch.autocast(device_type=target.type, dtype=torch.float16, enabled=use_amp):
+            with torch.autocast(device_type=target.type, dtype=autocast_dtype, enabled=use_amp):
                 loss = model.loss(batch)
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"Nonfinite loss at step {step + 1}")
@@ -282,6 +312,8 @@ def train_bpe(
             "batch_size": batch_size,
             "gradient_accumulation": gradient_accumulation,
             "mixed_precision": use_amp,
+            "amp_dtype": precision,
+            "activation_checkpointing": activation_checkpointing,
             "warmup_steps": warmup_steps,
             "decay_steps": decay_steps,
             "validation_sha256": validation_sha256,
@@ -303,6 +335,15 @@ def train_bpe(
                    "mixed_precision": use_amp,
                    "corpus_sha256": corpus_sha256,
                    "tokenizer_sha256": tokenizer_sha256}
+        metrics.update({
+            "amp_dtype": precision,
+            "activation_checkpointing": activation_checkpointing,
+            "checkpoint_every": checkpoint_every,
+            "hardware": hardware,
+            "torch_version": str(torch.__version__),
+            "cuda_version": torch.version.cuda if target.type == "cuda" else None,
+        })
+        validation_started = time.perf_counter()
         if manifest_sha256 is not None:
             state["manifest_sha256"] = manifest_sha256
             metrics["manifest_sha256"] = manifest_sha256
@@ -325,6 +366,9 @@ def train_bpe(
             metrics["validation_perplexity"] = math.exp(metrics["validation_loss"])
             metrics["validation_tokens"] = total_tokens
             metrics["validation_sha256"] = validation_sha256
+        metrics["validation_seconds"] = (
+            time.perf_counter() - validation_started if "validation_loss" in metrics else 0.0
+        )
         improved = (
             "validation_loss" in metrics
             and (best_validation_loss is None
@@ -333,15 +377,29 @@ def train_bpe(
         if improved:
             best_validation_loss = metrics["validation_loss"]
         state["best_validation_loss"] = best_validation_loss
-        temporary = output / "latest.tmp"
-        torch.save(state, temporary)
-        os.replace(temporary, checkpoint)
+        save_latest = (
+            step == 0 or step + 1 == steps or (step + 1) % checkpoint_every == 0 or improved
+        )
+        checkpoint_started = time.perf_counter()
+        if save_latest:
+            temporary = output / "latest.tmp"
+            torch.save(state, temporary)
+            os.replace(temporary, checkpoint)
         if improved:
             best_temporary = output / "best.tmp"
             torch.save(state, best_temporary)
             os.replace(best_temporary, output / "best.pt")
+        metrics["checkpoint_saved"] = save_latest
+        metrics["checkpoint_seconds"] = (
+            time.perf_counter() - checkpoint_started if save_latest else 0.0
+        )
         if target.type == "cuda":
             metrics["peak_vram_mib"] = round(torch.cuda.max_memory_allocated(target) / 2**20, 1)
+            metrics["peak_reserved_vram_mib"] = round(
+                torch.cuda.max_memory_reserved(target) / 2**20, 1,
+            )
+        metrics["iteration_seconds"] = time.perf_counter() - step_started
+        metrics["iteration_tokens_per_second"] = trained_tokens / metrics["iteration_seconds"]
         metrics_line = json.dumps(metrics)
         with metrics_path.open("a", encoding="utf-8") as stream:
             stream.write(metrics_line + "\n")
@@ -361,6 +419,9 @@ def main() -> None:
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--mixed-precision", action="store_true")
+    parser.add_argument("--amp-dtype", choices=["fp16", "bf16"], default="fp16")
+    parser.add_argument("--activation-checkpointing", action="store_true")
+    parser.add_argument("--checkpoint-every", type=int, default=1)
     parser.add_argument("--gradient-accumulation", type=int, default=1)
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument("--decay-steps", type=int, default=0)
@@ -382,7 +443,8 @@ def main() -> None:
               architecture=args.architecture, width=args.width, heads=args.heads,
               layers=args.layers, kv_heads=args.kv_heads,
               validation_corpus=args.validation_corpus, eval_every=args.eval_every,
-              manifest=args.manifest)
+              manifest=args.manifest, checkpoint_every=args.checkpoint_every,
+              activation_checkpointing=args.activation_checkpointing, amp_dtype=args.amp_dtype)
 
 
 if __name__ == "__main__":

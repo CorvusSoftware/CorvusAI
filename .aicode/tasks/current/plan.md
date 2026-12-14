@@ -1,8 +1,8 @@
-# V1.3 Data Engine
+# V1.4 Training Engine
 
-Risk: STANDARD (filesystem input boundary and training compatibility).
-Implement optional repository-group splits and verified V2/V3 manifest consumption
-for tokenizer and BPE training. Preserve raw corpus mode, validate both splits,
-track manifest fingerprints on resume, add regression tests and documentation.
-P0: integrity, path safety, split isolation, tokenizer training and CPU resume.
-P1: existing regression suite and Ruff. Review the final diff and check GitHub CI.
+Risk: STANDARD (training persistence and memory behavior).
+Add optional checkpoint cadence, modern activation recomputation, CUDA BF16
+and end-to-end telemetry without changing model weights layout or default mode.
+P0: CPU gradient parity, cached inference parity, deterministic resume,
+checkpoint cadence and best checkpoint preservation, invalid option rejection.
+P1: Ruff and full regression suite; CUDA measurements on target hardware.

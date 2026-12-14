@@ -64,6 +64,11 @@ Each training step now logs `step_seconds`, `train_tokens_per_second`, and `mode
 Verify with `ruff check .` and `python -m pytest -q` before treating changes as validated. GPU throughput and peak memory must be measured on the target GPU, not inferred from CPU tests.
 
 
+## V1.4 training efficiency
+
+See [Training Engine](training-engine.md) for checkpoint cadence, activation
+checkpointing, BF16 autocast, and end-to-end throughput measurements.
+
 ## Persistent training metrics
 
 Each BPE training run writes one JSON object per completed optimizer step to
