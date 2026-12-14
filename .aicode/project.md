@@ -18,3 +18,6 @@ SFT uses existing modern inference format, weights-only snapshots, explicit
 prompt/answer token boundary, and fresh optimizer runs.
 V2.0: agent_runtime.py validates bounded plans against operator-approved files.
 No code execution or writes; model proposals are separate from execution.
+V2.1: agent_edit.py previews one existing Python file and applies only with
+an operator-supplied digest bound to target, bytes and mode. V2.0 stays read-only.
+No code execution; stable trusted checkout required, not a race-proof sandbox.

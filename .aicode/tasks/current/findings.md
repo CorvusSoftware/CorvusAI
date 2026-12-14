@@ -1,7 +1,7 @@
 # Findings
 
-V1.6 CI #222 passed 151 tests. The old agent.py already offers read-only
-search and diff preview. Add a separate runtime with operator-controlled
-allowlist; do not extend the older interface to execute model plans.
-Stable local checkout required; no hostile concurrent filesystem guarantee.
-Small SFT checkpoints do not establish reliable JSON tool planning.
+V2.0 CI #223 passed 174 tests. Reuse agent_runtime approved_files and capture
+rather than creating a second filesystem policy. Approval digest is an integrity
+binding, not authentication. One-file staging avoids multi-file rollback complexity.
+Stable local checkout required; races and special metadata are not fully handled.
+Local GitHub clone remains unavailable (DNS failure).

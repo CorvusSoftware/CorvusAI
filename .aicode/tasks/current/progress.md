@@ -1,6 +1,6 @@
-# V2.0 CorvusAgent
+# V2.1 Editing Engine
 
 State: READY_FOR_REVIEW
-Read-only runtime, planner, proposal validation, session report and tests prepared.
-Next: check Ruff and Pytest, review filesystem trust boundary independently.
-Model planning quality, writes and isolated test execution remain open.
+Single-file preview/apply, approval checks, regression tests and docs prepared.
+Next: check Ruff and full Pytest; obtain independent filesystem/security review.
+Do not mark DONE until required evidence is available.

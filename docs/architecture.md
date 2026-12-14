@@ -3,7 +3,7 @@
 ## Product boundaries
 
 - **CorvusBrain**: from-scratch model research and training; no pretrained weights.
-- **CorvusAgent**: [read-only planning and repository inspection](corvus-agent.md); controlled edits and isolated test execution are future work.
+- **CorvusAgent**: [read-only planning and repository inspection](corvus-agent.md), [operator-approved single-file edits](agent-editing.md); isolated test execution remains future work.
 - **CorvusCode**: coding assistant product built from these components.
 
 ## V0.1 scope

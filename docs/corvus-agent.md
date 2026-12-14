@@ -58,3 +58,6 @@ source text and should remain local. There are no network tools, arbitrary
 shell commands, code execution, file writes, package installs or implicit
 permission escalation in this runtime. Model-driven edits and isolated
 test execution are separate future milestones requiring a reviewed design.
+
+For a separate operator-approved single-file replacement workflow, see
+[Editing Engine](agent-editing.md). It is not a tool in the read-only runtime.
