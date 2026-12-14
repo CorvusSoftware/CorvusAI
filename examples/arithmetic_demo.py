@@ -42,7 +42,7 @@ def tasks():
 
 
 def chat_prompt(prompt):
-    """Match FoxLLM's single-turn ChatML fallback with no system message."""
+    """Format a single-user-turn ChatML prompt without a system message."""
     return f"<|im_start|>user\n{prompt.rstrip()}<|im_end|>\n<|im_start|>assistant\n"
 
 
