@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 import torch
 
-from corvusai.tokenization.bpe import ByteBPE, main as tokenizer_main
+from corvusai.tokenization.bpe import ByteBPE
+from corvusai.tokenization.bpe import main as tokenizer_main
 from corvusai.training.bpe_trainer import train_bpe
 from corvusai.training.manifest import load_manifest
 from corvusai.training.prepare import prepare
@@ -142,8 +143,9 @@ def test_manifest_training_resume_and_integrity(dataset, tmp_path):
     tokenizer = tmp_path / "tokenizer.json"
     ByteBPE([]).save(tokenizer)
     output = tmp_path / "run"
-    options = dict(manifest=manifest, architecture="modern", context_length=8,
-                   batch_size=1, width=16, heads=4, kv_heads=2, layers=1, eval_every=1)
+    options = {"manifest": manifest, "architecture": "modern", "context_length": 8,
+               "batch_size": 1, "width": 16, "heads": 4, "kv_heads": 2, "layers": 1,
+               "eval_every": 1}
     train_bpe(root, tokenizer, output, steps=1, **options)
     state = torch.load(output / "latest.pt", weights_only=True)
     assert state["manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()

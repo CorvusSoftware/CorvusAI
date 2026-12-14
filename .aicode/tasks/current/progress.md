@@ -1,6 +1,6 @@
 # V1.3 Data Engine
 
 State: READY_FOR_REVIEW
-Implementation, tests and docs prepared as a single commit.
-Next: verify the published commit's Python CI and review any failing test or lint.
-Do not declare DONE until required checks are green and review is complete.
+CI #218 failed at Ruff (TRY004, I001, C408); Pytest was skipped.
+Applied the three targeted lint fixes. Next: verify Ruff and the full test suite
+on the new commit. Do not mark DONE until required checks and review are complete.

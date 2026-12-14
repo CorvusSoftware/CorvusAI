@@ -64,7 +64,7 @@ def load_manifest(root: Path, manifest: Path) -> VerifiedManifest:
         documents: list[Document] = []
         for record in records:
             if not isinstance(record, dict):
-                raise ValueError("Invalid manifest record")
+                raise TypeError("Invalid manifest record")
             name = record.get("path")
             path = _source_path(root, name)
             if name in seen_paths:
