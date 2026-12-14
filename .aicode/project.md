@@ -10,3 +10,6 @@ V2 manifests split files; V3 manifests group by explicit repository ID.
 Checkpoints and raw corpora stay local. Keep existing CLI and checkpoint compatibility.
 V1.4 adds checkpoint cadence, modern activation checkpointing and CUDA BF16.
 Defaults and checkpoint formats remain compatible; profile GPU on actual hardware.
+V1.5 pilot: training/code_pilot.py and evaluation/restricted.py. Synthetic data,
+fixed held-out constant ranges; never execute generated source. Functional
+scores are limited to the supported integer-expression subset and finite tests.

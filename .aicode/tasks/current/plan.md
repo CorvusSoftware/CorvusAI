@@ -1,8 +1,7 @@
-# V1.4 Training Engine
+# V1.5 Code Intelligence
 
-Risk: STANDARD (training persistence and memory behavior).
-Add optional checkpoint cadence, modern activation recomputation, CUDA BF16
-and end-to-end telemetry without changing model weights layout or default mode.
-P0: CPU gradient parity, cached inference parity, deterministic resume,
-checkpoint cadence and best checkpoint preservation, invalid option rejection.
-P1: Ruff and full regression suite; CUDA measurements on target hardware.
+Risk: STANDARD. Implement a deterministic original Python corpus and limited
+functional checks without arbitrary Python execution. Compare random baseline
+and trained best checkpoint on the same held-out tasks. Preserve existing CLI.
+P0: reject unsafe AST, validate known references, verify split isolation,
+CPU training/evaluation smoke and report. P1: full Ruff and Pytest.

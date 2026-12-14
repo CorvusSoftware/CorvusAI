@@ -1,6 +1,6 @@
-# V1.4 Training Engine
+# V1.5 Code Intelligence
 
 State: READY_FOR_REVIEW
-Implementation, docs and CPU regression tests prepared.
-Next: check Ruff and full Pytest on the published commit, then run a CUDA pilot
-on the target GPU. Do not mark DONE until required checks and review are complete.
+Synthetic data, restricted evaluator, pilot CLI and regression tests prepared.
+Next: confirm CI, then run a longer pilot and record actual baseline/trained scores.
+Independent review remains open; do not mark DONE without required evidence.

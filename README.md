@@ -86,7 +86,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 | Modern Transformer architecture | [V1.1 architecture](docs/modern-architecture.md) |
 | Modern BPE training and KV-cache inference | [V1.2 integration](docs/modern-integration.md) |
 | Dataset preparation and licensing | [Dataset guide](docs/dataset.md) |
-| Offline code evaluation | [Code evaluation](docs/code-evaluation.md) |
+| Offline code evaluation | [Code evaluation](docs/code-evaluation.md) · [Code Intelligence](docs/code-intelligence.md) |
 | Reproducible CPU model example | [Arithmetic demo](docs/arithmetic-demo.md) |
 
 ## Community and security

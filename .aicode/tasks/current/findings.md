@@ -1,7 +1,6 @@
 # Findings
 
-Baseline: CI #219, 110 passed and Ruff passed. Each BPE step previously saved
-a full checkpoint, and compute throughput excluded validation and serialization.
-Cadence is an I/O setting; activation checkpointing and precision are checked
-on resume. Existing model config and state dict remain unchanged.
-No GPU benchmark is available in this session.
+V1.4 CI #220 passed 118 tests. Existing offline evaluation is syntax/exact-match
+only; AGENTS.md prohibits executing generated code. Use a restricted integer
+expression interpreter rather than general-purpose execution. Shared templates
+limit quality claims; no 10M model training or CUDA benchmark yet.
