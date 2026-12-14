@@ -1,6 +1,7 @@
 # Findings
 
-V1.5 CI #221 passed 139 tests. Separate prompt and response tokenization
-prevents BPE merges across the mask boundary. Existing BrainSession can load
-modern SFT weights; no change to legacy inference or pretraining is needed.
-Synthetic tasks share templates; exact match is not general instruction ability.
+V1.6 CI #222 passed 151 tests. The old agent.py already offers read-only
+search and diff preview. Add a separate runtime with operator-controlled
+allowlist; do not extend the older interface to execute model plans.
+Stable local checkout required; no hostile concurrent filesystem guarantee.
+Small SFT checkpoints do not establish reliable JSON tool planning.

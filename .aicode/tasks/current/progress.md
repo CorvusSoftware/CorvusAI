@@ -1,6 +1,6 @@
-# V1.6 Instruction Engine
+# V2.0 CorvusAgent
 
 State: READY_FOR_REVIEW
-SFT, pilot, inference wrapper, docs and tests prepared.
-Next: check CI and record longer pilot scores; independent review remains open.
-Do not mark DONE without the required evidence.
+Read-only runtime, planner, proposal validation, session report and tests prepared.
+Next: check Ruff and Pytest, review filesystem trust boundary independently.
+Model planning quality, writes and isolated test execution remain open.

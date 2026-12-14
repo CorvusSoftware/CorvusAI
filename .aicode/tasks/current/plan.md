@@ -1,6 +1,8 @@
-# V1.6 Instruction Engine
+# V2.0 CorvusAgent
 
-Risk: STANDARD. Add response-only SFT with strict JSONL and held-out validation,
-optional trusted warm start, inference-compatible checkpoints and synthetic pilot.
-P0: mask/padding, dataset overlap, CPU train/evaluate, warm-start weight parity.
-P1: Ruff and full Pytest. No arbitrary generated code execution.
+Risk: DEEP (filesystem boundary and untrusted model proposals).
+Add read-only plan validation and execution over explicit approved files,
+bounded snapshot, literal search, AST syntax check and session report.
+Model proposals must never execute automatically. Preserve the old agent CLI.
+P0: paths, symlinks, budgets, forbidden tools, unapproved paths, no writes or
+execution, model proposal rejection. P1: Ruff and full Pytest; independent review.

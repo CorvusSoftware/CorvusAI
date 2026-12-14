@@ -1,8 +1,8 @@
 # CorvusAI
 
 Python 3.11+, PyTorch, setuptools src layout, AGPL-3.0-only.
-CorvusBrain trains from random initialization; CorvusAgent and CorvusCode are
-future products. No pretrained weights or hosted inference APIs.
+CorvusBrain trains from random initialization; CorvusAgent has a read-only
+runtime and CorvusCode is a future product. No pretrained weights or hosted inference APIs.
 CI: install editable with dev extras; run ruff check . and python -m pytest -q.
 Dataset preparation: training/prepare.py; manifest verification: training/manifest.py;
 BPE: tokenization/bpe.py; pretraining: training/bpe_trainer.py.
@@ -16,3 +16,5 @@ scores are limited to the supported integer-expression subset and finite tests.
 V1.6 adds response-only SFT in training/instruction.py and a synthetic pilot.
 SFT uses existing modern inference format, weights-only snapshots, explicit
 prompt/answer token boundary, and fresh optimizer runs.
+V2.0: agent_runtime.py validates bounded plans against operator-approved files.
+No code execution or writes; model proposals are separate from execution.
