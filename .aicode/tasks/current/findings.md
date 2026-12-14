@@ -1,6 +1,6 @@
 # Findings
 
-V1.4 CI #220 passed 118 tests. Existing offline evaluation is syntax/exact-match
-only; AGENTS.md prohibits executing generated code. Use a restricted integer
-expression interpreter rather than general-purpose execution. Shared templates
-limit quality claims; no 10M model training or CUDA benchmark yet.
+V1.5 CI #221 passed 139 tests. Separate prompt and response tokenization
+prevents BPE merges across the mask boundary. Existing BrainSession can load
+modern SFT weights; no change to legacy inference or pretraining is needed.
+Synthetic tasks share templates; exact match is not general instruction ability.

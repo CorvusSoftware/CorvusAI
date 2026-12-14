@@ -82,6 +82,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 | Training and checkpoints | [Training guide](docs/training.md) · [Training Engine](docs/training-engine.md) |
 | Tokenization and data preparation | [Tokenizer guide](docs/tokenizer.md) |
 | Local text generation | [Inference guide](docs/inference.md) |
+| Instruction training | [Instruction Engine](docs/instruction-engine.md) |
 | BPE training and generation | [BPE integration](docs/bpe-training.md) |
 | Modern Transformer architecture | [V1.1 architecture](docs/modern-architecture.md) |
 | Modern BPE training and KV-cache inference | [V1.2 integration](docs/modern-integration.md) |

@@ -1,7 +1,6 @@
-# V1.5 Code Intelligence
+# V1.6 Instruction Engine
 
-Risk: STANDARD. Implement a deterministic original Python corpus and limited
-functional checks without arbitrary Python execution. Compare random baseline
-and trained best checkpoint on the same held-out tasks. Preserve existing CLI.
-P0: reject unsafe AST, validate known references, verify split isolation,
-CPU training/evaluation smoke and report. P1: full Ruff and Pytest.
+Risk: STANDARD. Add response-only SFT with strict JSONL and held-out validation,
+optional trusted warm start, inference-compatible checkpoints and synthetic pilot.
+P0: mask/padding, dataset overlap, CPU train/evaluate, warm-start weight parity.
+P1: Ruff and full Pytest. No arbitrary generated code execution.

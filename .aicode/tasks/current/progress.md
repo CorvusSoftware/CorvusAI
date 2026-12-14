@@ -1,6 +1,6 @@
-# V1.5 Code Intelligence
+# V1.6 Instruction Engine
 
 State: READY_FOR_REVIEW
-Synthetic data, restricted evaluator, pilot CLI and regression tests prepared.
-Next: confirm CI, then run a longer pilot and record actual baseline/trained scores.
-Independent review remains open; do not mark DONE without required evidence.
+SFT, pilot, inference wrapper, docs and tests prepared.
+Next: check CI and record longer pilot scores; independent review remains open.
+Do not mark DONE without the required evidence.

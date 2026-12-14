@@ -13,3 +13,6 @@ Defaults and checkpoint formats remain compatible; profile GPU on actual hardwar
 V1.5 pilot: training/code_pilot.py and evaluation/restricted.py. Synthetic data,
 fixed held-out constant ranges; never execute generated source. Functional
 scores are limited to the supported integer-expression subset and finite tests.
+V1.6 adds response-only SFT in training/instruction.py and a synthetic pilot.
+SFT uses existing modern inference format, weights-only snapshots, explicit
+prompt/answer token boundary, and fresh optimizer runs.
