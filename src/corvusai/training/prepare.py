@@ -43,6 +43,7 @@ def prepare(
     licenses: Path | None = None,
     max_bytes: int = 1_000_000,
     min_bytes: int = 1,
+    groups: Path | None = None,
 ) -> dict:
     if not 0 < validation_fraction < 1:
         raise ValueError("validation_fraction must be between 0 and 1")
@@ -55,6 +56,14 @@ def prepare(
     declarations = json.loads(licenses.read_text(encoding="utf-8"))
     if not isinstance(declarations, dict):
         raise TypeError("License declarations must map relative paths to SPDX identifiers")
+    group_declarations = None
+    if groups is not None:
+        group_declarations = json.loads(groups.read_text(encoding="utf-8"))
+        if not isinstance(group_declarations, dict) or any(
+            not isinstance(value, str) or not value.strip() or value != value.strip()
+            for value in group_declarations.values()
+        ):
+            raise ValueError("Groups must map relative paths to nonempty repository IDs")
     paths = sorted(p for p in directory.rglob("*.py") if p.is_file() and not p.is_symlink())
     seen_exact: set[str] = set()
     seen_normalized: set[str] = set()
@@ -66,7 +75,7 @@ def prepare(
     for path in paths:
         relative = path.relative_to(directory).as_posix()
         license_id = declarations.get(relative)
-        if license_id not in _ALLOWED_LICENSES:
+        if not isinstance(license_id, str) or license_id not in _ALLOWED_LICENSES:
             reject("license_missing_or_not_allowlisted")
             continue
         size = path.stat().st_size
@@ -92,17 +101,37 @@ def prepare(
             continue
         seen_exact.add(digest)
         seen_normalized.add(normalized)
-        records.append({"path": relative, "sha256": digest,
-                        "bytes": len(content), "license": license_id})
+        record: dict[str, str | int] = {
+            "path": relative, "sha256": digest, "bytes": len(content), "license": license_id,
+        }
+        if group_declarations is not None:
+            if relative not in group_declarations:
+                raise ValueError(f"Missing repository group for {relative}")
+            record["group"] = group_declarations[relative]
+        records.append(record)
     if len(records) < 2:
         raise ValueError("At least two accepted unique Python files are required")
     records.sort(key=lambda record: hashlib.sha256(str(record["path"]).encode()).hexdigest())
-    validation_count = max(1, min(len(records) - 1, round(len(records) * validation_fraction)))
+    if group_declarations is None:
+        count = max(1, min(len(records) - 1, round(len(records) * validation_fraction)))
+        train, validation = records[count:], records[:count]
+    else:
+        group_ids = sorted(
+            {str(record["group"]) for record in records},
+            key=lambda group: (hashlib.sha256(group.encode()).hexdigest(), group),
+        )
+        if len(group_ids) < 2:
+            raise ValueError("At least two accepted repository groups are required")
+        count = max(1, min(len(group_ids) - 1, round(len(group_ids) * validation_fraction)))
+        heldout = set(group_ids[:count])
+        train = [record for record in records if record["group"] not in heldout]
+        validation = [record for record in records if record["group"] in heldout]
     manifest = {
-        "format": "corvus-dataset-manifest-v2",
+        "format": ("corvus-dataset-manifest-v3" if groups is not None
+                   else "corvus-dataset-manifest-v2"),
         "root": str(directory.resolve()),
-        "train": records[validation_count:],
-        "validation": records[:validation_count],
+        "train": train,
+        "validation": validation,
         "rejected_counts": rejected,
         "policy": {"min_bytes": min_bytes, "max_bytes": max_bytes,
                    "licenses_allowlist": sorted(_ALLOWED_LICENSES)},
@@ -119,13 +148,14 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--licenses", type=Path, required=True,
                         help="JSON mapping relative Python paths to reviewed SPDX IDs")
+    parser.add_argument("--groups", type=Path, help="JSON mapping paths to repository IDs")
     parser.add_argument("--validation-fraction", type=float, default=0.2)
     parser.add_argument("--min-bytes", type=int, default=1)
     parser.add_argument("--max-bytes", type=int, default=1_000_000)
     args = parser.parse_args()
     manifest = prepare(args.input, args.output, args.validation_fraction,
                        licenses=args.licenses, min_bytes=args.min_bytes,
-                       max_bytes=args.max_bytes)
+                       max_bytes=args.max_bytes, groups=args.groups)
     print(json.dumps({"train_files": len(manifest["train"]),
                       "validation_files": len(manifest["validation"]),
                       "rejected_counts": manifest["rejected_counts"]}))

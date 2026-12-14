@@ -78,7 +78,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 
 | Topic | Documentation |
 | --- | --- |
-| Design and roadmap | [Architecture](docs/architecture.md) |
+| Design and roadmap | [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) |
 | Training and checkpoints | [Training guide](docs/training.md) |
 | Tokenization and data preparation | [Tokenizer guide](docs/tokenizer.md) |
 | Local text generation | [Inference guide](docs/inference.md) |

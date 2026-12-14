@@ -1,0 +1,10 @@
+# CorvusAI
+
+Python 3.11+, PyTorch, setuptools src layout, AGPL-3.0-only.
+CorvusBrain trains from random initialization; CorvusAgent and CorvusCode are
+future products. No pretrained weights or hosted inference APIs.
+CI: install editable with dev extras; run ruff check . and python -m pytest -q.
+Dataset preparation: training/prepare.py; manifest verification: training/manifest.py;
+BPE: tokenization/bpe.py; pretraining: training/bpe_trainer.py.
+V2 manifests split files; V3 manifests group by explicit repository ID.
+Checkpoints and raw corpora stay local. Keep existing CLI and checkpoint compatibility.

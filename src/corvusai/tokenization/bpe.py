@@ -100,15 +100,23 @@ class ByteBPE:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train a CorvusAI byte-level BPE from scratch")
     parser.add_argument("--input", type=Path, required=True, help="Directory containing .py files")
+    parser.add_argument("--manifest", type=Path, help="Verified dataset manifest (train split only)")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--merges", type=int, default=256)
     args = parser.parse_args()
-    paths = sorted(args.input.rglob("*.py"))
-    if not paths:
-        parser.error("No Python files found")
-    model = ByteBPE.train([path.read_bytes() for path in paths], merges=args.merges)
+    if args.manifest is not None:
+        from corvusai.training.manifest import load_manifest
+
+        dataset = load_manifest(args.input, args.manifest)
+        documents = [data for _, data in dataset.train]
+    else:
+        paths = sorted(args.input.rglob("*.py"))
+        if not paths:
+            parser.error("No Python files found")
+        documents = [path.read_bytes() for path in paths]
+    model = ByteBPE.train(documents, merges=args.merges)
     model.save(args.output)
-    print(json.dumps({"documents": len(paths), "vocab_size": model.vocab_size,
+    print(json.dumps({"documents": len(documents), "vocab_size": model.vocab_size,
                       "output": str(args.output)}))
 
 

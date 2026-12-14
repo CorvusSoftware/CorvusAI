@@ -12,7 +12,7 @@ A small, CPU/GPU-compatible causal Transformer, reversible byte tokenizer and au
 
 ## Research roadmap
 
-1. Reproducible pretraining data pipeline with license review, train/validation split and deduplication.
+1. Reproducible pretraining data pipeline with license review, train/validation split and deduplication. V1.3 adds manifest-backed training and optional repository groups; see [Data Engine](dataset.md#v13--data-engine).
 2. Training CLI with checkpoint resume, logging and CUDA memory measurements on RTX 4060 8 GB.
 3. Benchmarks for syntax and held-out functional tests.
 4. Experimental SSM/hybrid architectures evaluated against the Transformer baseline.

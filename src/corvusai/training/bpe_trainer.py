@@ -9,6 +9,7 @@ import math
 import os
 import random
 import time
+from collections.abc import Iterable
 from pathlib import Path
 
 import torch
@@ -16,6 +17,7 @@ import torch
 from corvusai.models.modern import ModernConfig, ModernCorvusTransformer
 from corvusai.models.transformer import CorvusTransformer, ModelConfig
 from corvusai.tokenization.bpe import ByteBPE
+from corvusai.training.manifest import Document, load_manifest
 
 
 def _load_documents(
@@ -24,12 +26,21 @@ def _load_documents(
     paths = sorted(corpus.rglob("*.py")) if corpus.is_dir() else [corpus]
     if not paths or any(not path.is_file() for path in paths):
         raise ValueError("Corpus must be a file or a directory containing Python files")
+    sources = (
+        ((path.relative_to(corpus) if corpus.is_dir() else Path(path.name)).as_posix(),
+         path.read_bytes())
+        for path in paths
+    )
+    return _encode_documents(sources, tokenizer, context_length)
+
+
+def _encode_documents(
+    sources: Iterable[Document], tokenizer: ByteBPE, context_length: int,
+) -> tuple[list[torch.Tensor], str]:
     digest = hashlib.sha256()
     documents: list[torch.Tensor] = []
-    for path in paths:
-        data = path.read_bytes()
-        relative = path.relative_to(corpus) if corpus.is_dir() else Path(path.name)
-        name = relative.as_posix().encode("utf-8")
+    for relative, data in sources:
+        name = relative.encode("utf-8")
         digest.update(len(name).to_bytes(8, "big"))
         digest.update(name)
         digest.update(len(data).to_bytes(8, "big"))
@@ -95,12 +106,15 @@ def train_bpe(
     kv_heads: int = 2,
     validation_corpus: Path | None = None,
     eval_every: int = 0,
+    manifest: Path | None = None,
 ) -> list[float]:
     if architecture not in ("legacy", "modern"):
         raise ValueError("Unknown architecture")
     if steps < 1 or context_length < 2 or batch_size < 1 or gradient_accumulation < 1:
         raise ValueError("Invalid training dimensions or gradient accumulation")
-    if eval_every < 0 or (validation_corpus is None and eval_every):
+    if manifest is not None and validation_corpus is not None:
+        raise ValueError("Manifest and explicit validation corpus are mutually exclusive")
+    if eval_every < 0 or (validation_corpus is None and manifest is None and eval_every):
         raise ValueError("Validation corpus required when eval_every is set")
     if warmup_steps < 0 or decay_steps < warmup_steps:
         raise ValueError("Invalid learning rate schedule")
@@ -109,10 +123,20 @@ def train_bpe(
         raise RuntimeError("CUDA requested but unavailable")
     tokenizer_bytes = tokenizer_path.read_bytes()
     tokenizer = ByteBPE.load(tokenizer_path)
-    documents, corpus_sha256 = _load_documents(corpus, tokenizer, context_length)
     tokenizer_sha256 = hashlib.sha256(tokenizer_bytes).hexdigest()
     validation_documents = None
     validation_sha256 = None
+    manifest_sha256 = None
+    if manifest is not None:
+        dataset = load_manifest(corpus, manifest)
+        manifest_sha256 = dataset.sha256
+        documents, corpus_sha256 = _encode_documents(dataset.train, tokenizer, context_length)
+        validation_documents, validation_sha256 = _encode_documents(
+            dataset.validation, tokenizer, context_length,
+        )
+        del dataset
+    else:
+        documents, corpus_sha256 = _load_documents(corpus, tokenizer, context_length)
     if validation_corpus is not None:
         if corpus.resolve() == validation_corpus.resolve():
             raise ValueError("Validation corpus must differ from training corpus")
@@ -172,6 +196,8 @@ def train_bpe(
             "warmup_steps": warmup_steps,
             "decay_steps": decay_steps,
         }
+        if state.get("manifest_sha256") != manifest_sha256:
+            raise ValueError("Checkpoint dataset manifest mismatch")
         if validation_documents is not None:
             expected["validation_sha256"] = validation_sha256
             if "eval_every" in state:
@@ -277,6 +303,9 @@ def train_bpe(
                    "mixed_precision": use_amp,
                    "corpus_sha256": corpus_sha256,
                    "tokenizer_sha256": tokenizer_sha256}
+        if manifest_sha256 is not None:
+            state["manifest_sha256"] = manifest_sha256
+            metrics["manifest_sha256"] = manifest_sha256
         if validation_documents is not None and (step + 1) % (eval_every or 1) == 0:
             model.eval()
             total_loss = 0.0
@@ -341,6 +370,7 @@ def main() -> None:
     parser.add_argument("--layers", type=int, default=2)
     parser.add_argument("--kv-heads", type=int, default=2)
     parser.add_argument("--validation-corpus", type=Path)
+    parser.add_argument("--manifest", type=Path, help="Verified train/validation manifest")
     parser.add_argument("--eval-every", type=int, default=0)
     args = parser.parse_args()
     train_bpe(args.corpus, args.tokenizer, args.output, steps=args.steps,
@@ -351,7 +381,8 @@ def main() -> None:
               warmup_steps=args.warmup_steps, decay_steps=args.decay_steps,
               architecture=args.architecture, width=args.width, heads=args.heads,
               layers=args.layers, kv_heads=args.kv_heads,
-              validation_corpus=args.validation_corpus, eval_every=args.eval_every)
+              validation_corpus=args.validation_corpus, eval_every=args.eval_every,
+              manifest=args.manifest)
 
 
 if __name__ == "__main__":
