@@ -1,9 +1,7 @@
-# V3.5 Interactive CLI
+# Foundation rework
 
 State: READY_FOR_REVIEW
-Terminal session, explicit follow-up, model-free inspection, confirmed notes,
-CLI and regression tests prepared. Next: verify CI, review independently,
-and continue model training/evaluation. No general coding capability claim.
-
-Regression tests cover interruption during note confirmation and a single
-model load across multiple CLI turns. Local clone unavailable (DNS), Ruff absent.
+Archive branch verified; mission, docs and roadmap revised. Core CLI, text
+example and regression tests prepared. Next: confirm CI, then isolate the
+application-specific pilot and generalize reviewed data preparation.
+No existing code removed or checkpoint changes.

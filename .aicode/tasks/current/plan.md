@@ -1,7 +1,7 @@
-# V3.5 Interactive CLI
+# Foundation rework
 
-Risk: STANDARD; fixed source scope, explicit in-memory follow-up and confirmed
-new operator notes. Reuse existing context, advice and memory APIs. No shell,
-model action dispatch, edits or test execution. P0: consent, stale store,
-terminal escaping, command allowlist, follow-up budget, model-free CLI.
-P1: full CI, existing pilots and independent review.
+Risk: STANDARD. Archive previous state; align README, AGENTS and roadmap with
+user-owned from-scratch model creation. Add core CLI with existing entrypoints,
+single-file BPE learning, original plain-text training example and regression tests.
+Keep checkpoint formats, old CLIs and agent modules; no package migration yet.
+P0: help, compatibility, train tokenizer -> modern model -> generation from text.

@@ -108,7 +108,7 @@ def train(
     return losses
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="CorvusAI experimental pretraining")
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("checkpoints/tiny"))
@@ -121,7 +121,7 @@ def main() -> None:
     parser.add_argument("--eval-every", type=int, default=10)
     parser.add_argument("--mixed-precision", action="store_true")
     parser.add_argument("--device", choices=["cpu", "cuda"], default=None)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     started = time.monotonic()
     train(args.corpus, args.output, steps=args.steps, batch_size=args.batch_size,
           context_length=args.context_length, seed=args.seed, resume=args.resume,

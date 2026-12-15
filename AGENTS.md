@@ -4,10 +4,18 @@ These instructions apply to AI coding agents working anywhere in this repository
 
 ## Mission
 
-CorvusAI is an open-source, from-scratch research project for **CorvusBrain**
-(the neural language model) and **CorvusCode** (the future coding assistant).
-Preserve the project's independence from pretrained model weights and hosted
-model APIs. Do not present experimental models as production-ready.
+CorvusAI is an open-source research framework enabling users to build, train,
+evaluate and run their own AI models from random initialization, using their
+own data and tokenizers. **CorvusBrain** is a configurable reference language
+model architecture. CorvusAgent and CorvusCode are optional experimental
+applications, not the primary product.
+
+Prioritize reusable core capabilities and documented end-to-end model creation.
+Do not advance assistant or IDE features unless explicitly requested. Keep core
+training, tokenization and inference independent of application-specific tools.
+Preserve independence from pretrained weights and hosted inference APIs.
+Distinguish implemented features from planned extensibility and do not present
+experimental models as production-ready.
 
 ## Repository navigation
 

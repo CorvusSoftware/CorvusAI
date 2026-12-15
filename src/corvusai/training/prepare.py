@@ -142,7 +142,7 @@ def prepare(
     return manifest
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Build a filtered CorvusAI Python dataset")
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -152,7 +152,7 @@ def main() -> None:
     parser.add_argument("--validation-fraction", type=float, default=0.2)
     parser.add_argument("--min-bytes", type=int, default=1)
     parser.add_argument("--max-bytes", type=int, default=1_000_000)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     manifest = prepare(args.input, args.output, args.validation_fraction,
                        licenses=args.licenses, min_bytes=args.min_bytes,
                        max_bytes=args.max_bytes, groups=args.groups)

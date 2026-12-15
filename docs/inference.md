@@ -15,5 +15,6 @@ replacement characters when a sampled byte sequence is not valid UTF-8.
 This tiny model trained on a toy corpus is **not** expected to write
 correct programs. Do not execute generated code without review and sandboxing.
 
-The BPE tokenizer developed in V0.3 is not yet wired to training or inference.
-That integration requires a new checkpoint/tokenizer compatibility contract.
+BPE checkpoints are supported through the matching tokenizer JSON. See
+[BPE integration](bpe-training.md), [modern integration](modern-integration.md)
+and [Build your own AI](build-your-ai.md). The latter includes plain-text training.

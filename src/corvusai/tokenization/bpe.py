@@ -97,22 +97,23 @@ class ByteBPE:
         return cls([tuple(pair) for pair in payload["merges"]])
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Train a CorvusAI byte-level BPE from scratch")
-    parser.add_argument("--input", type=Path, required=True, help="Directory containing .py files")
+    parser.add_argument("--input", type=Path, required=True,
+                        help="Single training file or directory containing .py files")
     parser.add_argument("--manifest", type=Path, help="Verified dataset manifest (train split only)")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--merges", type=int, default=256)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.manifest is not None:
         from corvusai.training.manifest import load_manifest
 
         dataset = load_manifest(args.input, args.manifest)
         documents = [data for _, data in dataset.train]
     else:
-        paths = sorted(args.input.rglob("*.py"))
+        paths = [args.input] if args.input.is_file() else sorted(args.input.rglob("*.py"))
         if not paths:
-            parser.error("No Python files found")
+            parser.error("No training file or Python directory files found")
         documents = [path.read_bytes() for path in paths]
     model = ByteBPE.train(documents, merges=args.merges)
     model.save(args.output)

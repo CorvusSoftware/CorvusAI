@@ -1,8 +1,10 @@
 # CorvusAI
 
 Python 3.11+, PyTorch, setuptools src layout, AGPL-3.0-only.
-CorvusBrain trains from random initialization; CorvusAgent has a read-only
-runtime and CorvusCode has an integrated CLI prototype. No pretrained weights or hosted inference APIs.
+Mission: enable users to build and train their own AI models from scratch.
+Current scope: configurable causal language models. CorvusBrain is the reference
+architecture; CorvusAgent and CorvusCode are optional applications, secondary.
+No pretrained weights or hosted inference APIs. IDE development suspended.
 CI: install editable with dev extras; run ruff check . and python -m pytest -q.
 Dataset preparation: training/prepare.py; manifest verification: training/manifest.py;
 BPE: tokenization/bpe.py; pretraining: training/bpe_trainer.py.
@@ -41,3 +43,7 @@ resume from explicit artifacts, one non-test file change, independent approvals.
 V3.5: interactive.py loads one optional local model per session, fixed file scope,
 explicit single-turn follow-ups, terminal-safe JSON, confirmed task notes only.
 No automatic transcript persistence or execution/edit commands in the REPL.
+
+Foundation rework: primary corvusai CLI, explicit single-file BPE learning and
+plain-text training example. Existing module CLIs/checkpoints preserved. General
+multi-format verified manifests, project configs and architecture plugins remain open.

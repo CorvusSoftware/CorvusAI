@@ -31,7 +31,7 @@ def generate(
     )
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Generate text from a CorvusAI checkpoint")
     parser.add_argument("--checkpoint", type=Path, default=Path("checkpoints/tiny/latest.pt"))
     parser.add_argument("--tokenizer", type=Path)
@@ -40,7 +40,7 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=0.8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", choices=["cpu", "cuda"])
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(generate(args.checkpoint, args.prompt, max_new_tokens=args.max_new_tokens,
                    temperature=args.temperature, seed=args.seed, device=args.device,
                    tokenizer_path=args.tokenizer))

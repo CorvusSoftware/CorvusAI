@@ -5,11 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "corvusai"
 version = "0.1.0"
-description = "CorvusAI research foundation"
+description = "Open-source framework for building locally trained AI models from scratch"
 requires-python = ">=3.11"
 dependencies = ["torch>=2.3"]
 
 [project.scripts]
+corvusai = "corvusai.cli:main"
 corvuscode = "corvusai.corvuscode:main"
 
 [project.optional-dependencies]

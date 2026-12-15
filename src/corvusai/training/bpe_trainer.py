@@ -407,7 +407,7 @@ def train_bpe(
     return losses
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Train CorvusAI with a local BPE tokenizer")
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--tokenizer", type=Path, required=True)
@@ -433,7 +433,7 @@ def main() -> None:
     parser.add_argument("--validation-corpus", type=Path)
     parser.add_argument("--manifest", type=Path, help="Verified train/validation manifest")
     parser.add_argument("--eval-every", type=int, default=0)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     train_bpe(args.corpus, args.tokenizer, args.output, steps=args.steps,
               context_length=args.context_length, batch_size=args.batch_size,
               seed=args.seed, device=args.device, resume=args.resume,

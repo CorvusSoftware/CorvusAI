@@ -23,3 +23,7 @@ until its usage rights have been reviewed.
 
 The simple reference implementation is intentionally not optimized for
 multi-gigabyte corpora.
+
+The core CLI also accepts an explicitly selected single corpus file for BPE
+learning (including ordinary text). Directory discovery and verified manifests
+remain Python-only. Use training data only; see [Build your own AI](build-your-ai.md).

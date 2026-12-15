@@ -1,25 +1,36 @@
 # CorvusAI research roadmap
 
-Milestone names are planning labels, not model capability claims or release tags.
+CorvusAI enables users to create their own AI models from scratch. The
+current implementation is a language-model research foundation. Milestone
+labels are not releases or claims of model intelligence.
 
-| Milestone | Scope |
-| --- | --- |
-| V1.3 Data Engine | Verified manifests, repository-group splits, tokenizer and training integration |
-| V1.4 Training Engine | Measure GPU throughput/VRAM, optimize checkpoint and training efficiency |
-| V1.5 Code Intelligence | Curated Python training runs and isolated functional evaluation |
-| V1.6 Instruction | Instruction datasets and supervised training experiments |
-| V2.0 CorvusAgent | Bounded read-only planning and repository exploration |
-| V2.1 Editing Engine | Preview and explicitly approved single-file edits |
-| V2.2 Verification Engine | Controlled verification and isolated test design |
-| V2.3 Memory Engine | Explicit local session memory and retrieval |
-| V3.0 CorvusCode | Integrated local CLI, explicit context and operator-led workflow |
-| V3.1 Model Engine | Contextual pretraining/SFT pilot and held-out CorvusCode evaluation |
-| V3.2 Context Engine | Optional ranked source ranges and exact prompt budgeting |
-| V3.3 Execution Engine | Approved reviewed-test execution with experimental Docker isolation |
-| V3.4 Agent Loop | Resumable artifact-based correction cycle with independent approvals |
-| V3.5 Interactive CLI | Fixed-scope terminal sessions, explicit follow-ups and confirmed notes |
-| V4.0 CorvusCode IDE (planned) | Local editor integration preserving approval boundaries |
-| Research next steps | Scale reviewed-data training; independently review security; design isolated execution |
+## Core priorities
 
-Prioritize reproducibility and held-out results over parameter counts. No pretrained
-weights or hosted model APIs are required. No milestone implies production readiness.
+| Phase | Scope | Status |
+| --- | --- | --- |
+| Foundation rework | Mission, framework CLI, plain-text training quickstart | In progress |
+| Core boundaries | Isolate application-specific experiments and dependencies | Planned |
+| Project configuration | Reusable validated model, tokenizer and training recipes | Planned |
+| General data | Reviewed TXT, Markdown, JSONL and code corpora, manifest integrity | Planned |
+| Neural model interface | Explicit extensibility contract and reference architectures | Planned |
+| Data and tokenizer scale | Streaming and efficient tokenization, reproducible splits | Planned |
+| Training scale | Device profiling, memory estimates, checkpoint robustness | Planned |
+| Evaluation | General held-out and user-defined safe task evaluations | Planned |
+| Inference and export | Broader portability and measured quantization | Planned |
+| Reference projects | Reproducible user-owned models and documented recipes | Planned |
+
+Prioritize a working end-to-end core path over parameter targets. Choose
+model dimensions and training resources based on the user's objective and
+hardware. Require measurable held-out evidence before model quality claims.
+
+## Preserved research milestones
+
+The previous V1.3–V1.6 data, training, code and instruction work remains in
+the core. The V2.0–V3.5 agent and coding-assistant work remains compatible
+but is secondary; the previous state is preserved in the
+[archive/corvuscode-v3.5](https://github.com/CorvusSoftware/CorvusAI/tree/archive/corvuscode-v3.5)
+branch. CorvusCode IDE development is suspended.
+
+The short contextual model pilot completed successfully but achieved 0/16
+correct tasks. This is not a successful coding capability benchmark.
+Independent security review and larger reviewed-data experiments remain open.

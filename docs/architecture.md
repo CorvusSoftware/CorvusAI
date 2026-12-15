@@ -1,25 +1,36 @@
 # CorvusAI architecture
 
-## Product boundaries
+## Mission and boundaries
 
-- **CorvusBrain**: from-scratch model research and training; no pretrained weights.
-- **CorvusAgent**: [read-only planning and repository inspection](corvus-agent.md), [operator-approved single-file edits](agent-editing.md), [external test evidence comparison](agent-verification.md), [explicit local task memory](agent-memory.md); [reviewed test execution](agent-execution.md) has an experimental Docker backend.
-- **CorvusCode**: [integrated local CLI prototype](corvuscode.md), with read-only model advice and operator-led editing, verification and memory.
+CorvusAI is a framework for building locally trained AI models. Its current
+scope is causal language-model research, not a general multimodal framework.
 
-## V0.1 scope
+| Layer | Current implementation |
+| --- | --- |
+| Data | Local corpus loading, Python manifests with reviewed license declarations |
+| Tokenizer | Byte and deterministic byte-level BPE |
+| Neural model | Configurable reference legacy and modern CorvusBrain Transformers |
+| Training | CPU/CUDA pretraining, validation, resumable checkpoints; instruction SFT |
+| Inference | Local checkpoint loading and generation, modern KV cache |
+| Evaluation | Held-out loss and restricted task-specific experiments |
+| Export | Experimental F32 GGUF example for the modern merge-free byte model |
 
-A small, CPU/GPU-compatible causal Transformer, reversible byte tokenizer and automated tests. The initial weights are random. No meaningful coding ability is claimed.
+The intended dependency direction is applications -> model APIs -> neural,
+tokenizer and data primitives. Core training and inference must not require
+an agent or IDE. The contextual model pilot still imports CorvusCode and is
+an application-specific experiment; isolating it is a future cleanup, not
+a completed package migration.
 
-## Research roadmap
+`corvusai` is the primary framework CLI. Existing module entry points and
+checkpoint formats remain supported. `corvuscode` and the agent engines
+are optional research applications maintained for compatibility. Their IDE
+roadmap is suspended; see [roadmap](roadmap.md).
 
-1. Reproducible pretraining data pipeline with license review, train/validation split and deduplication. V1.3 adds manifest-backed training and optional repository groups; see [Data Engine](dataset.md#v13--data-engine).
-2. Training CLI with checkpoint resume, logging and CUDA memory measurements on RTX 4060 8 GB.
-3. Benchmarks for syntax and held-out functional tests.
-4. Experimental SSM/hybrid architectures evaluated against the Transformer baseline.
-5. Sandboxed agent with explicit approval for destructive actions.
-
-Model checkpoints and raw datasets are excluded from Git. Never execute generated code outside a sandbox.
-
+New weights are initialized locally; no external model is required. PyTorch
+provides tensor operations and automatic differentiation. Custom model
+plugins, generic data manifests, streaming, quantization and broader export
+support are future work. Keep model artifacts and raw datasets out of Git.
+Do not execute generated code.
 
 ## Modern KV-cache validation
 

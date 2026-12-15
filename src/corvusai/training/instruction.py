@@ -240,7 +240,7 @@ def evaluate_instructions(checkpoint: Path, tokenizer_path: Path, test_path: Pat
             "max_new_tokens": max_new_tokens, "results": results}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     train = commands.add_parser("train")
@@ -264,7 +264,7 @@ def main() -> None:
     for command in commands.choices.values():
         command.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
         command.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.device == "cpu":
         torch.set_num_threads(1)
     if args.command == "train":

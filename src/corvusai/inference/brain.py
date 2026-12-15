@@ -98,7 +98,7 @@ class BrainSession:
         return data.decode("utf-8", errors="replace")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="CorvusBrain interactive local inference")
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--tokenizer", type=Path)
@@ -107,7 +107,7 @@ def main() -> None:
     parser.add_argument("--max-new-tokens", type=int, default=80)
     parser.add_argument("--temperature", type=float, default=0.8)
     parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.max_new_tokens < 0 or args.temperature <= 0:
         parser.error("max-new-tokens must be nonnegative and temperature must be positive")
     session = BrainSession(args.checkpoint, tokenizer_path=args.tokenizer, device=args.device)
@@ -115,7 +115,7 @@ def main() -> None:
         print(session.complete(args.prompt, max_new_tokens=args.max_new_tokens,
                                temperature=args.temperature, seed=args.seed))
         return
-    print("CorvusBrain local shell. Enter a Python prompt, or /quit to exit.")
+    print("CorvusBrain local shell. Enter a text prompt, or /quit to exit.")
     index = 0
     while True:
         try:

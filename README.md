@@ -6,9 +6,9 @@
 
 # CorvusAI
 
-**An open-source foundation for independent code intelligence.**
+**Build and train your own AI from scratch.**
 
-*CorvusBrain · CorvusCode*
+*Open-source foundations for local, independent language-model research*
 
 [![CI](https://img.shields.io/github/actions/workflow/status/CorvusSoftware/CorvusAI/ci.yml?branch=main&style=plastic&label=CI&logo=github&logoColor=white)](https://github.com/CorvusSoftware/CorvusAI/actions)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white&style=plastic)](pyproject.toml)
@@ -23,14 +23,26 @@
 
 ## Why CorvusAI?
 
-**CorvusAI** is a research project exploring a language model built **from random initialization**, without relying on pretrained model weights or a hosted inference API.
+CorvusAI is an open-source research framework for developers who want to
+build their own AI models from random initialization, using their own data
+and locally learned tokenizers. No pretrained weights or hosted inference
+API are required. PyTorch provides tensor operations and automatic
+differentiation.
 
-The project has two long-term goals:
+Today the framework supports configurable causal language models, byte and
+BPE tokenizers, local CPU/CUDA training, checkpoint resume, validation,
+instruction fine-tuning and local inference. CorvusBrain is the reference
+model implementation, not a mandatory pretrained model or a single shared AI.
+GGUF export is currently limited to the modern merge-free byte model in F32.
+Arbitrary architecture plugins, general multi-format corpus preparation and
+large-scale training remain research goals, not supported features.
 
-- **CorvusBrain** — the language model, tokenizer, training pipeline, and inference runtime.
-- **CorvusCode** — an experimental local coding assistant interface powered by CorvusBrain and CorvusAgent.
+CorvusAgent and CorvusCode are optional experimental applications. They are
+not prerequisites for training or using a model. Their development is
+secondary to the framework's core mission.
 
-The repository is experimental. Its small reference models and sample datasets are intended for learning, reproducible experiments, and incremental development—not reliable code generation or production use.
+The small examples demonstrate the mechanics of learning, not general
+intelligence or production readiness.
 
 ## Getting started
 
@@ -44,33 +56,24 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-A minimal CPU training experiment:
+Build a tiny language model from original plain-text example data:
 
 ```powershell
-.\.venv\Scripts\python.exe -m corvusai.training.trainer --corpus data/sample.py --output checkpoints/tiny --steps 20 --device cpu
+.\.venv\Scripts\corvusai.exe tokenizer --input examples/text/train.txt --output checkpoints/my-ai/tokenizer.json --merges 16
+.\.venv\Scripts\corvusai.exe train --corpus examples/text/train.txt --validation-corpus examples/text/validation.txt --tokenizer checkpoints/my-ai/tokenizer.json --output checkpoints/my-ai/model --architecture modern --width 32 --heads 4 --kv-heads 2 --layers 1 --context-length 32 --steps 20 --eval-every 5 --device cpu
+.\.venv\Scripts\corvusai.exe generate --checkpoint checkpoints/my-ai/model/best.pt --tokenizer checkpoints/my-ai/tokenizer.json --prompt "The river" --max-new-tokens 32 --device cpu
 ```
 
-To generate text from a local checkpoint:
+Use a new output directory for each experiment. These commands create a
+tokenizer, initialize and train fresh weights, measure held-out loss, and
+generate text locally. The demonstration is intentionally tiny; coherent
+text is not guaranteed. On Linux/macOS, activate the virtual environment and
+use `corvusai` directly. See [Build your own AI](docs/build-your-ai.md) for
+the workflow, configuration options and current limitations.
 
-```powershell
-.\.venv\Scripts\python.exe -m corvusai.inference.generate --checkpoint checkpoints/tiny/latest.pt --prompt "def add(a, b):" --device cpu
-```
-
-GPU users can choose `--device cuda` after installing and verifying CUDA-enabled PyTorch. Generated text is untrusted: review it and never execute it without appropriate isolation.
-
-## Interactive local CorvusBrain (V1.0)
-
-Once you have trained a trusted local BPE checkpoint, start the persistent
-inference shell:
-
-```powershell
-.\.venv\Scripts\python.exe -m corvusai.inference.brain --checkpoint checkpoints/bpe/latest.pt --tokenizer checkpoints/tokenizer.json --device cpu
-```
-
-See [V1.0 quickstart](docs/v1.0.md) for CUDA and one-shot mode, or
-[V1.2 integration](docs/modern-integration.md) to train and run the modern
-RoPE/GQA architecture with KV caching.
-This is a research interface, not a pretrained or production-ready assistant.
+`corvusai --help` lists the framework commands. The older module entry points
+and `corvuscode` remain available. No agent, Docker or external inference
+service is required for the core training workflow.
 
 ## Documentation
 
@@ -78,22 +81,22 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 
 | Topic | Documentation |
 | --- | --- |
+| Build your own model | [From-scratch quickstart](docs/build-your-ai.md) |
 | Design and roadmap | [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) |
 | Training and checkpoints | [Training guide](docs/training.md) · [Training Engine](docs/training-engine.md) |
 | Tokenization and data preparation | [Tokenizer guide](docs/tokenizer.md) |
 | Local text generation | [Inference guide](docs/inference.md) |
 | Instruction training | [Instruction Engine](docs/instruction-engine.md) · [Contextual model pilot](docs/model-engine.md) |
-| Agent runtime, editing and verification | [CorvusAgent](docs/corvus-agent.md) · [Editing Engine](docs/agent-editing.md) · [Verification Engine](docs/agent-verification.md) |
-| Operator-led correction cycle | [Agent Loop](docs/agent-loop.md) |
-| Reviewed test execution | [Execution Engine](docs/agent-execution.md) |
-| Agent task memory | [Memory Engine](docs/agent-memory.md) |
-| Integrated coding assistant CLI | [CorvusCode](docs/corvuscode.md) · [Context Engine](docs/context-engine.md) · [Interactive CLI](docs/interactive-cli.md) |
 | BPE training and generation | [BPE integration](docs/bpe-training.md) |
 | Modern Transformer architecture | [V1.1 architecture](docs/modern-architecture.md) |
 | Modern BPE training and KV-cache inference | [V1.2 integration](docs/modern-integration.md) |
 | Dataset preparation and licensing | [Dataset guide](docs/dataset.md) |
 | Offline code evaluation | [Code evaluation](docs/code-evaluation.md) · [Code Intelligence](docs/code-intelligence.md) |
 | Reproducible CPU model example | [Arithmetic demo](docs/arithmetic-demo.md) |
+
+### Optional experimental applications
+
+[CorvusAgent](docs/corvus-agent.md) and [CorvusCode](docs/corvuscode.md) remain available for research. See their documentation for the approval and execution boundaries. They are not required to create a model.
 
 ## Community and security
 
