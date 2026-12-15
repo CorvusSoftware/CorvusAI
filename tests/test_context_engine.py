@@ -1,6 +1,7 @@
 """Context relevance, exact token budgeting and read-only integration."""
 
 import json
+from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -37,7 +38,7 @@ def test_oversized_symbol_split_without_overlap():
     ordered = sorted(chunks, key=lambda chunk: chunk.start)
     assert "".join(chunk.content for chunk in ordered) == source
     assert all(chunk.symbol == "target" for chunk in ordered)
-    assert all(left.end + 1 == right.start for left, right in zip(ordered, ordered[1:]))
+    assert all(left.end + 1 == right.start for left, right in pairwise(ordered))
 
 
 def test_selection_skips_large_chunks_and_is_deterministic():

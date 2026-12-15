@@ -58,50 +58,56 @@ def _spans(path: str, source: str, lines: list[str]) -> list[tuple[int, int, str
     return spans
 
 
+def _file_chunks(path: str, source: str, terms: set[str]) -> list[Chunk]:
+    chunks = []
+    lines = _lines(source)
+    path_terms = _terms(path)
+
+    def add(start: int, end: int, symbol: str = "") -> None:
+        if start > end:
+            return
+        content = "".join(lines[start - 1:end])
+        if not content.strip():
+            return
+        if len(content) > MAX_SYMBOL_CHARS and start < end:
+            for offset in range(start, end + 1, WINDOW_LINES):
+                # Further split unusually long windows into individual physical lines.
+                last = min(offset + WINDOW_LINES - 1, end)
+                if len("".join(lines[offset - 1:last])) > MAX_SYMBOL_CHARS:
+                    for line in range(offset, last + 1):
+                        add(line, line, symbol)
+                else:
+                    add(offset, last, symbol)
+            return
+        if len(content) > MAX_SYMBOL_CHARS:
+            return
+        score = (4 * len(terms & _terms(symbol)) + 2 * len(terms & path_terms)
+                 + len(terms & _terms(content)))
+        chunks.append(Chunk(path, start, end, symbol, content, score))
+
+    def windows(start: int, end: int) -> None:
+        for offset in range(start, end + 1, WINDOW_LINES):
+            add(offset, min(offset + WINDOW_LINES - 1, end))
+
+    cursor = 1
+    for start, end, symbol in _spans(path, source, lines):
+        # Definitions separated by semicolons or overlapping ranges are not duplicated.
+        if start < cursor:
+            continue
+        windows(cursor, start - 1)
+        add(start, end, symbol)
+        cursor = end + 1
+    windows(cursor, len(lines))
+    return chunks
+
+
 def rank_chunks(sources: dict[str, str], goal: str) -> list[Chunk]:
     """Partition files into nonoverlapping physical line ranges, then rank them."""
     terms = _terms(goal)
     chunks = []
 
     for path, source in sources.items():
-        lines = _lines(source)
-        path_terms = _terms(path)
-
-        def add(start: int, end: int, symbol: str = "") -> None:
-            if start > end:
-                return
-            content = "".join(lines[start - 1:end])
-            if not content.strip():
-                return
-            if len(content) > MAX_SYMBOL_CHARS and start < end:
-                for offset in range(start, end + 1, WINDOW_LINES):
-                    # Further split unusually long windows into individual physical lines.
-                    last = min(offset + WINDOW_LINES - 1, end)
-                    if len("".join(lines[offset - 1:last])) > MAX_SYMBOL_CHARS:
-                        for line in range(offset, last + 1):
-                            add(line, line, symbol)
-                    else:
-                        add(offset, last, symbol)
-                return
-            if len(content) > MAX_SYMBOL_CHARS:
-                return
-            score = (4 * len(terms & _terms(symbol)) + 2 * len(terms & path_terms)
-                     + len(terms & _terms(content)))
-            chunks.append(Chunk(path, start, end, symbol, content, score))
-
-        def windows(start: int, end: int) -> None:
-            for offset in range(start, end + 1, WINDOW_LINES):
-                add(offset, min(offset + WINDOW_LINES - 1, end))
-
-        cursor = 1
-        for start, end, symbol in _spans(path, source, lines):
-            # Definitions separated by semicolons or overlapping ranges are not duplicated.
-            if start < cursor:
-                continue
-            windows(cursor, start - 1)
-            add(start, end, symbol)
-            cursor = end + 1
-        windows(cursor, len(lines))
+        chunks.extend(_file_chunks(path, source, terms))
     return sorted(chunks, key=lambda chunk: (-chunk.score, chunk.path, chunk.start, chunk.end))
 
 
