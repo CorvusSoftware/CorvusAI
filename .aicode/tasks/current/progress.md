@@ -1,6 +1,6 @@
-# V3.1 Model Engine
+# V3.2 Context Engine
 
 State: READY_FOR_REVIEW
-Contextual pilot, shared prompt helper, regression tests and dedicated short
-CPU measurement workflow prepared. Next: verify both CI runs and actual scores.
-Independent review, larger datasets and GPU evidence remain open.
+Ranked ranges, token-budgeted preview, opt-in advice and tests prepared.
+Next: verify Python CI and contextual pilot; independent review remains open.
+Selected-context model quality and sandbox execution are not established.

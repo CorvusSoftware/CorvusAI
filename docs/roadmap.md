@@ -14,7 +14,8 @@ Milestone names are planning labels, not model capability claims or release tags
 | V2.3 Memory Engine | Explicit local session memory and retrieval |
 | V3.0 CorvusCode | Integrated local CLI, explicit context and operator-led workflow |
 | V3.1 Model Engine | Contextual pretraining/SFT pilot and held-out CorvusCode evaluation |
-| V3.2 Context Engine (planned) | Budgeted selection of relevant source context |
+| V3.2 Context Engine | Optional ranked source ranges and exact prompt budgeting |
+| V3.3 Execution Engine (planned) | Design and verify isolated execution boundaries |
 | Research next steps | Scale reviewed-data training; independently review security; design isolated execution |
 
 Prioritize reproducibility and held-out results over parameter counts. No pretrained

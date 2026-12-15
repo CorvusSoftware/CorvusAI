@@ -7,6 +7,7 @@ on:
       - 'src/corvusai/training/instruction.py'
       - 'src/corvusai/training/bpe_trainer.py'
       - 'src/corvusai/corvuscode.py'
+      - 'src/corvusai/context_engine.py'
       - 'src/corvusai/models/**'
       - 'src/corvusai/tokenization/**'
       - '.github/workflows/model-pilot.yml'

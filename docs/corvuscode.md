@@ -87,3 +87,6 @@ data; measure advice and edit quality on held-out tasks. Independent security
 review, authenticated test evidence, a sandboxed execution design and
 multi-file editing remain open. No autonomous tool loop, production-readiness
 or model quality claim is made by this integration.
+
+For optional token-budgeted source selection and a model-free preview, see
+[Context Engine](context-engine.md). Strict whole-file mode remains the default.
