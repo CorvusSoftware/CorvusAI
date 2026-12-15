@@ -84,6 +84,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 | Local text generation | [Inference guide](docs/inference.md) |
 | Instruction training | [Instruction Engine](docs/instruction-engine.md) |
 | Agent runtime, editing and verification | [CorvusAgent](docs/corvus-agent.md) · [Editing Engine](docs/agent-editing.md) · [Verification Engine](docs/agent-verification.md) |
+| Agent task memory | [Memory Engine](docs/agent-memory.md) |
 | BPE training and generation | [BPE integration](docs/bpe-training.md) |
 | Modern Transformer architecture | [V1.1 architecture](docs/modern-architecture.md) |
 | Modern BPE training and KV-cache inference | [V1.2 integration](docs/modern-integration.md) |

@@ -35,3 +35,6 @@ htmlcov/
 *.ckpt
 *.onnx
 *.gguf
+
+# Private CorvusAgent runtime memory
+.corvus-memory/

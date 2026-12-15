@@ -23,3 +23,5 @@ an operator-supplied digest bound to target, bytes and mode. V2.0 stays read-onl
 No code execution; stable trusted checkout required, not a race-proof sandbox.
 V2.2: agent_verify.py compares scoped snapshots and operator-supplied JUnit.
 No test execution or attestation; PASS is scoped, not the overall Quality Gate.
+V2.3: agent_memory.py stores explicit reviewed notes and task state in a local
+bounded JSON store, bound to checkout. No automatic ingestion or permissions.

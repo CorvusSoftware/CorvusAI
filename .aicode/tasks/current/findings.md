@@ -1,6 +1,6 @@
 # Findings
 
-V2.1 CI #224 passed 192 tests. AGENTS.md forbids generated-code execution.
-Use operator-provided JUnit evidence rather than a subprocess runner.
-Snapshot hashes bind selected files, not the whole repository or test provenance.
-Local GitHub clone still fails DNS; remote CI is the full-suite validation path.
+V2.2 CI #225 passed 216 tests. Runtime memory must remain distinct from .aicode
+and cannot grant permissions or attest evidence. Use bounded JSON with explicit
+operator writes; single-writer trusted directory, no encryption or automatic
+retrieval into model prompts. Reuse heuristic secret patterns from prepare.py.

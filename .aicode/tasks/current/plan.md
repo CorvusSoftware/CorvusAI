@@ -1,8 +1,7 @@
-# V2.2 Verification Engine
+# V2.3 Memory Engine
 
-Risk: STANDARD (bounded untrusted evidence parsing; no code execution).
-Compare same-scope before/after snapshots and external JUnit reports; check
-current hashes and compile Python without executing it. Distinguish missing
-proof from failures and regressions. P0: malformed XML/DTD, count consistency,
-missing/failed/skipped tests, stale snapshots, compilation and CLI exit status.
-P1: Ruff and full Pytest; independent review.
+Risk: STANDARD (local persistence and untrusted text).
+Add explicit bounded project memory, task/linked-note retrieval, update and
+forget, with atomic single-writer updates and no automatic source ingestion.
+P0: persistence, project binding, invalid records, task links, stale/corrupt
+store handling, write failure cleanup, CLI resume. P1: full CI and review.
