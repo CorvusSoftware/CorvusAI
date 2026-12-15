@@ -1,6 +1,7 @@
 # Findings
 
-V2.3 CI #226 passed 238 tests. Existing engines already expose validated APIs
-and CLI commands; delegate rather than duplicating permission checks.
-Model context must fit completely; small existing pilot checkpoints may be
-insufficient. Advice is text only, not a tool invocation. No sandbox execution.
+V3.0 CI #227 passed 245 tests. Pretrainer drops documents at or below context
+length; group distinct functions into modules. Reuse identical instruction
+format at training and inference. Keep raw byte tokenizer and model config
+constant across phases. No generated code execution. Shared templates limit claims.
+Local GitHub clone fails DNS; GitHub Actions provides runtime evidence.

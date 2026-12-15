@@ -82,7 +82,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 | Training and checkpoints | [Training guide](docs/training.md) · [Training Engine](docs/training-engine.md) |
 | Tokenization and data preparation | [Tokenizer guide](docs/tokenizer.md) |
 | Local text generation | [Inference guide](docs/inference.md) |
-| Instruction training | [Instruction Engine](docs/instruction-engine.md) |
+| Instruction training | [Instruction Engine](docs/instruction-engine.md) · [Contextual model pilot](docs/model-engine.md) |
 | Agent runtime, editing and verification | [CorvusAgent](docs/corvus-agent.md) · [Editing Engine](docs/agent-editing.md) · [Verification Engine](docs/agent-verification.md) |
 | Agent task memory | [Memory Engine](docs/agent-memory.md) |
 | Integrated coding assistant CLI | [CorvusCode](docs/corvuscode.md) |

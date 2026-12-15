@@ -27,3 +27,6 @@ V2.3: agent_memory.py stores explicit reviewed notes and task state in a local
 bounded JSON store, bound to checkout. No automatic ingestion or permissions.
 V3.0: corvuscode.py combines inspection, optional bounded BPE advice and
 explicit delegation to existing engines. Model responses never invoke tools.
+V3.1: training/model_pilot.py combines verified pretraining and warm-start SFT,
+using shared corvuscode.context_instruction and a 512/1024-token context.
+Synthetic held-out expression-copy tasks are not general coding benchmarks.

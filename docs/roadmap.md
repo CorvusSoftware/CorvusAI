@@ -13,7 +13,9 @@ Milestone names are planning labels, not model capability claims or release tags
 | V2.2 Verification Engine | Controlled verification and isolated test design |
 | V2.3 Memory Engine | Explicit local session memory and retrieval |
 | V3.0 CorvusCode | Integrated local CLI, explicit context and operator-led workflow |
-| Research next steps | Train and measure longer-context models; independently review security; design isolated execution |
+| V3.1 Model Engine | Contextual pretraining/SFT pilot and held-out CorvusCode evaluation |
+| V3.2 Context Engine (planned) | Budgeted selection of relevant source context |
+| Research next steps | Scale reviewed-data training; independently review security; design isolated execution |
 
 Prioritize reproducibility and held-out results over parameter counts. No pretrained
 weights or hosted model APIs are required. No milestone implies production readiness.

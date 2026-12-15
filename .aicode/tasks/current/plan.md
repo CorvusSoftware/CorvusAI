@@ -1,7 +1,7 @@
-# V3.0 CorvusCode
+# V3.1 Model Engine
 
-Risk: STANDARD (CLI integration and model context boundary).
-Compose existing engines; add read-only inspection and bounded local advice.
-Preserve explicit edit approval and existing CLI contracts. P0: context scope,
-overflow rejection, untrusted model output, real checkpoint smoke, end-to-end
-operator workflow and verification exit code. P1: full CI and independent review.
+Risk: STANDARD. Build original multi-function modules and contextual SFT
+examples, train from random initialization then warm-start SFT, compare
+three checkpoints through CorvusCode on held-out constants. P0: split
+isolation, long-enough documents, context budget, actual training chain,
+warm-start parity, report. P1: full CI and short measured CPU pilot; review.

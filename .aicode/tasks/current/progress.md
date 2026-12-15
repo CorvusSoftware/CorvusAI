@@ -1,6 +1,6 @@
-# V3.0 CorvusCode
+# V3.1 Model Engine
 
 State: READY_FOR_REVIEW
-Integrated CLI, inspection, bounded model advice, delegated workflow and tests
-prepared. Next: verify CI, obtain independent review, train and evaluate a
-longer-context model on held-out coding tasks. No production capability claim.
+Contextual pilot, shared prompt helper, regression tests and dedicated short
+CPU measurement workflow prepared. Next: verify both CI runs and actual scores.
+Independent review, larger datasets and GPU evidence remain open.
