@@ -9,8 +9,8 @@ import pytest
 
 from corvusai import agent_execution
 from corvusai.agent_execution import execute, preview_execution
-from corvusai.corvuscode import main
 from corvusai.agent_runtime import run_plan
+from corvusai.corvuscode import main
 
 IMAGE = "sha256:" + "a" * 64
 PATHS = ["main.py", "test_main.py"]
