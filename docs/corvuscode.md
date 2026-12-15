@@ -93,3 +93,6 @@ For optional token-budgeted source selection and a model-free preview, see
 
 For a separate, operator-approved Docker workflow over reviewed test files, see
 [Execution Engine](agent-execution.md). The advice model cannot invoke it.
+
+For a resumable single-file correction cycle using independently approved
+edits and runs, see [Agent Loop](agent-loop.md).

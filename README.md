@@ -84,6 +84,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 | Local text generation | [Inference guide](docs/inference.md) |
 | Instruction training | [Instruction Engine](docs/instruction-engine.md) · [Contextual model pilot](docs/model-engine.md) |
 | Agent runtime, editing and verification | [CorvusAgent](docs/corvus-agent.md) · [Editing Engine](docs/agent-editing.md) · [Verification Engine](docs/agent-verification.md) |
+| Operator-led correction cycle | [Agent Loop](docs/agent-loop.md) |
 | Reviewed test execution | [Execution Engine](docs/agent-execution.md) |
 | Agent task memory | [Memory Engine](docs/agent-memory.md) |
 | Integrated coding assistant CLI | [CorvusCode](docs/corvuscode.md) · [Context Engine](docs/context-engine.md) |

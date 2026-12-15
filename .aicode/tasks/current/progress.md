@@ -1,9 +1,7 @@
-# V3.3 Execution Engine
+# V3.4 Agent Loop
 
 State: READY_FOR_REVIEW
-Approval-bound execution, bounded Docker policy, tests and integration workflow
-prepared. Next: verify Python CI and actual Docker boundary smoke, independent
-security review. No automatic model execution or production-readiness claim.
+Read-only orchestration, artifact resume, tests and docs prepared.
+Next: verify CI and independent review. Model competence and security review open.
 
-CI #231 failed on import ordering; Pytest not reached. Docker and contextual
-pilots succeeded. Import ordering corrected; verify new Python CI before V3.4.
+Extended Docker pilot to cover a reviewed failing-to-passing correction cycle.

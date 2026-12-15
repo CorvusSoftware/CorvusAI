@@ -36,3 +36,5 @@ Strict whole-file advice remains default; no additional reads or permissions.
 V3.3: agent_execution.py previews and executes explicitly reviewed snapshots
 via a fixed Docker pytest wrapper. No generated code execution or host fallback.
 Local Linux daemon and trusted image required; security review remains open.
+V3.4: agent_loop.py composes preview/evidence APIs without editing or execution;
+resume from explicit artifacts, one non-test file change, independent approvals.

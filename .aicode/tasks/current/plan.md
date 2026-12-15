@@ -1,7 +1,6 @@
-# V3.3 Execution Engine
+# V3.4 Agent Loop
 
-Risk: DEEP (execution and container boundaries). Use reviewed code only.
-Bind explicit approval to staged source hashes, tests, image and policy;
-fixed Docker pytest invocation, bounded pipes, time and cleanup. No host fallback.
-P0: approval/staleness, policy, output and timeout paths, real Docker smoke.
-P1: full CI, independent security review before widening scope.
+Risk: STANDARD/DEEP boundary; no new execution or write path. Compose existing
+preview/evidence APIs, persist through operator-controlled JSON artifacts.
+P0: stale/tampered evidence, scope, policy, no implicit approval, candidate
+comparison and restartable CLI. P1: full CI and independent review.
