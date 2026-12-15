@@ -33,3 +33,6 @@ Synthetic held-out expression-copy tasks are not general coding benchmarks.
 V3.2: context_engine.py ranks nonoverlapping approved source ranges; optional
 selection uses exact formatted prompt tokens and reserved generation budget.
 Strict whole-file advice remains default; no additional reads or permissions.
+V3.3: agent_execution.py previews and executes explicitly reviewed snapshots
+via a fixed Docker pytest wrapper. No generated code execution or host fallback.
+Local Linux daemon and trusted image required; security review remains open.

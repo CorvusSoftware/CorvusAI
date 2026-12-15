@@ -1,10 +1,6 @@
 # Findings
 
-V3.1 CI #228 passed 252 tests and pilot #1 scored 0/16 in all three phases.
-Selection is heuristic, not evidence of model competence. Keep full hashes,
-explicit range metadata, actual serialized token counts and unchanged permissions.
-No automatic note truncation; no context expansion outside approved files.
-
-CI #229: Ruff flagged closures over loop-local lines, path_terms and path.
-Move chunk construction into a per-file helper; scoring and selection unchanged.
-Use itertools.pairwise for adjacent-range assertion. Pytest was not reached.
+V3.2 CI #230 passed 263 tests; pilot #3 passed. AGENTS.md forbids generated-code
+execution. Only operator-reviewed source/tests may be executed. Docker is not
+available locally; clone also fails DNS. Real Docker CI is necessary evidence.
+Docker shares host kernel and daemon trust; no claim of hostile-code sandbox.

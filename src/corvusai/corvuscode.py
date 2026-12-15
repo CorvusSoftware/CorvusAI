@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from corvusai import agent_edit, agent_memory, agent_runtime, agent_verify
+from corvusai import agent_edit, agent_execution, agent_memory, agent_runtime, agent_verify
 from corvusai.context_engine import select_snippets
 
 
@@ -130,12 +130,14 @@ def _context_parser(command: str) -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__, prog="corvuscode")
-    parser.add_argument("command", choices=["inspect", "context", "ask", "agent", "edit", "verify", "memory"],
+    parser.add_argument("command", choices=["inspect", "context", "ask", "agent", "edit", "verify", "memory",
+                                 "execute"],
                         help="Inspect/ask or use an existing agent engine")
     command = parser.parse_args(args[:1]).command
     remaining = args[1:]
     delegates = {"agent": agent_runtime.main, "edit": agent_edit.main,
-                 "verify": agent_verify.main, "memory": agent_memory.main}
+                 "verify": agent_verify.main, "memory": agent_memory.main,
+                 "execute": agent_execution.main}
     if command in delegates:
         delegates[command](remaining)
         return

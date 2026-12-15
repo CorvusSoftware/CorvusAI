@@ -3,7 +3,7 @@
 ## Product boundaries
 
 - **CorvusBrain**: from-scratch model research and training; no pretrained weights.
-- **CorvusAgent**: [read-only planning and repository inspection](corvus-agent.md), [operator-approved single-file edits](agent-editing.md), [external test evidence comparison](agent-verification.md), [explicit local task memory](agent-memory.md); isolated test execution remains future work.
+- **CorvusAgent**: [read-only planning and repository inspection](corvus-agent.md), [operator-approved single-file edits](agent-editing.md), [external test evidence comparison](agent-verification.md), [explicit local task memory](agent-memory.md); [reviewed test execution](agent-execution.md) has an experimental Docker backend.
 - **CorvusCode**: [integrated local CLI prototype](corvuscode.md), with read-only model advice and operator-led editing, verification and memory.
 
 ## V0.1 scope

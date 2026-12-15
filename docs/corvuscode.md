@@ -90,3 +90,6 @@ or model quality claim is made by this integration.
 
 For optional token-budgeted source selection and a model-free preview, see
 [Context Engine](context-engine.md). Strict whole-file mode remains the default.
+
+For a separate, operator-approved Docker workflow over reviewed test files, see
+[Execution Engine](agent-execution.md). The advice model cannot invoke it.
