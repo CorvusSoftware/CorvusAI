@@ -8,8 +8,8 @@ labels are not releases or claims of model intelligence.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| Foundation rework | Mission, framework CLI, plain-text training quickstart | In progress |
-| Core boundaries | Isolate application-specific experiments and dependencies | Planned |
+| Foundation rework | Mission, framework CLI, plain-text training quickstart | CI verified |
+| Core boundaries | Isolate application-specific experiments and dependencies | In review |
 | Project configuration | Reusable validated model, tokenizer and training recipes | Planned |
 | General data | Reviewed TXT, Markdown, JSONL and code corpora, manifest integrity | Planned |
 | Neural model interface | Explicit extensibility contract and reference architectures | Planned |

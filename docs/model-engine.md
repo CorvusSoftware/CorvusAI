@@ -1,14 +1,16 @@
 # CorvusBrain V3.1 — contextual model pilot
 
+This optional CorvusCode experiment is not required for framework training.
 This original synthetic experiment connects verified Python pretraining,
 response-only instruction fine-tuning, and the actual CorvusCode advice path.
 It trains from random initialization, without third-party weights or data.
 
 ```sh
-python -m corvusai.training.model_pilot --output checkpoints/contextual-pilot --pretrain-steps 100 --sft-steps 300 --context-length 512 --device cpu
+python -m corvusai.experiments.model_pilot --output checkpoints/contextual-pilot --pretrain-steps 100 --sft-steps 300 --context-length 512 --device cpu
 ```
 
-Use a new or empty output directory. Context length 1024 is also available.
+The previous `python -m corvusai.training.model_pilot` entry point remains
+available for compatibility. Use a new or empty output directory. Context length 1024 is also available.
 The CLI sets one CPU thread by default; CUDA is optional but not assumed.
 Width defaults to 48 with two modern decoder layers, four query heads,
 two KV heads, and a 256-entry raw byte vocabulary. This is a tiny model,

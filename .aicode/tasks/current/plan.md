@@ -1,7 +1,9 @@
-# Foundation rework
+# Core boundaries
 
-Risk: STANDARD. Archive previous state; align README, AGENTS and roadmap with
-user-owned from-scratch model creation. Add core CLI with existing entrypoints,
-single-file BPE learning, original plain-text training example and regression tests.
-Keep checkpoint formats, old CLIs and agent modules; no package migration yet.
-P0: help, compatibility, train tokenizer -> modern model -> generation from text.
+Risk: STANDARD. Move the only application-dependent training pilot into an
+optional experiments package. Keep its explicit public symbols and module
+CLI available from the legacy path; preserve its implementation and reports.
+P0: clean interpreter imports core without applications; legacy exports and
+both pilot command help paths; existing plain-text and contextual chain tests.
+P1: Ruff and full Python CI, new contextual workflow command. Keep new
+project configuration and datasets for separate changes.
