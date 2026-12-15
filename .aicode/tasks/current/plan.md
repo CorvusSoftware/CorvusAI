@@ -1,6 +1,7 @@
-# V3.4 Agent Loop
+# V3.5 Interactive CLI
 
-Risk: STANDARD/DEEP boundary; no new execution or write path. Compose existing
-preview/evidence APIs, persist through operator-controlled JSON artifacts.
-P0: stale/tampered evidence, scope, policy, no implicit approval, candidate
-comparison and restartable CLI. P1: full CI and independent review.
+Risk: STANDARD; fixed source scope, explicit in-memory follow-up and confirmed
+new operator notes. Reuse existing context, advice and memory APIs. No shell,
+model action dispatch, edits or test execution. P0: consent, stale store,
+terminal escaping, command allowlist, follow-up budget, model-free CLI.
+P1: full CI, existing pilots and independent review.

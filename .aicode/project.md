@@ -38,3 +38,6 @@ via a fixed Docker pytest wrapper. No generated code execution or host fallback.
 Local Linux daemon and trusted image required; security review remains open.
 V3.4: agent_loop.py composes preview/evidence APIs without editing or execution;
 resume from explicit artifacts, one non-test file change, independent approvals.
+V3.5: interactive.py loads one optional local model per session, fixed file scope,
+explicit single-turn follow-ups, terminal-safe JSON, confirmed task notes only.
+No automatic transcript persistence or execution/edit commands in the REPL.

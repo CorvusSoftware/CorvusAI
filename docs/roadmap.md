@@ -17,7 +17,8 @@ Milestone names are planning labels, not model capability claims or release tags
 | V3.2 Context Engine | Optional ranked source ranges and exact prompt budgeting |
 | V3.3 Execution Engine | Approved reviewed-test execution with experimental Docker isolation |
 | V3.4 Agent Loop | Resumable artifact-based correction cycle with independent approvals |
-| V3.5 Interactive CLI (planned) | Local interactive task workflow |
+| V3.5 Interactive CLI | Fixed-scope terminal sessions, explicit follow-ups and confirmed notes |
+| V4.0 CorvusCode IDE (planned) | Local editor integration preserving approval boundaries |
 | Research next steps | Scale reviewed-data training; independently review security; design isolated execution |
 
 Prioritize reproducibility and held-out results over parameter counts. No pretrained

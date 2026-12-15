@@ -1,10 +1,9 @@
-# V3.4 Agent Loop
+# V3.5 Interactive CLI
 
 State: READY_FOR_REVIEW
-Read-only orchestration, artifact resume, tests and docs prepared.
-Next: verify CI and independent review. Model competence and security review open.
+Terminal session, explicit follow-up, model-free inspection, confirmed notes,
+CLI and regression tests prepared. Next: verify CI, review independently,
+and continue model training/evaluation. No general coding capability claim.
 
-Extended Docker pilot to cover a reviewed failing-to-passing correction cycle.
-
-CI #233 failed lint; both pilots passed. Corrected exception type and imports;
-added assertion for non-string JUnit evidence. Full Python CI remains pending.
+Regression tests cover interruption during note confirmation and a single
+model load across multiple CLI turns. Local clone unavailable (DNS), Ruff absent.

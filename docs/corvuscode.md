@@ -96,3 +96,6 @@ For a separate, operator-approved Docker workflow over reviewed test files, see
 
 For a resumable single-file correction cycle using independently approved
 edits and runs, see [Agent Loop](agent-loop.md).
+
+For a continuous local terminal session with explicit task notes, see
+[Interactive CLI](interactive-cli.md).

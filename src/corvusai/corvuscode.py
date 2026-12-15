@@ -138,10 +138,15 @@ def main(argv: list[str] | None = None) -> None:
     args = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__, prog="corvuscode")
     parser.add_argument("command", choices=["inspect", "context", "ask", "agent", "edit", "verify", "memory",
-                                 "execute", "loop"],
+                                 "execute", "loop", "interactive"],
                         help="Inspect/ask or use an existing agent engine")
     command = parser.parse_args(args[:1]).command
     remaining = args[1:]
+    if command == "interactive":
+        from corvusai.interactive import main as interactive_main
+
+        interactive_main(remaining)
+        return
     delegates = {"agent": agent_runtime.main, "edit": agent_edit.main,
                  "verify": agent_verify.main, "memory": agent_memory.main,
                  "execute": agent_execution.main, "loop": agent_loop.main}
