@@ -1,7 +1,7 @@
-# Core boundaries
+# Project configuration
 
 State: READY_FOR_REVIEW
-Moved contextual experiment, kept explicit legacy imports and CLI, added
-boundary and compatibility tests, and updated documentation/workflow.
-Next: confirm Python CI and contextual workflow; then project configuration
-and general data preparation. No model or checkpoint changes.
+Added TOML v1 schema, validation/train CLI, original-text example, run metadata,
+tests and documentation. Next: confirm CI; then extend reviewed data preparation
+to general formats. No dependencies or checkpoint format changes.
+

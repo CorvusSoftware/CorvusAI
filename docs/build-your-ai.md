@@ -30,6 +30,20 @@ They are far too small for useful natural-language intelligence. The
 training command measures validation loss and writes local checkpoints;
 generation is not a test of general intelligence.
 
+## Reuse a project recipe
+
+Instead of repeating flags, use a versioned TOML file to define your
+training and validation text, tokenizer, architecture and training settings:
+
+```sh
+corvusai project validate --config examples/text/project.toml
+corvusai project train --config examples/text/project.toml --output checkpoints/recipe-demo
+```
+
+See [Project recipes](project-recipes.md) for all settings, the generated
+run record, validation and limitations. The existing commands below remain
+available independently.
+
 ## Customize your model
 
 Select the modern Transformer to adjust width, heads, layers, context length
@@ -48,7 +62,7 @@ rights, remove sensitive information and keep held-out material separate.
 The single-file route does not establish licensing or semantic deduplication.
 The existing verified directory manifest route still accepts Python
 corpora only; see [Dataset guide](dataset.md). General multi-format
-manifests, streaming, project recipes and custom architecture registration
+manifests, streaming and custom architecture registration
 are planned, not currently available.
 
 ## Other operations
@@ -67,3 +81,4 @@ currently requires a modern checkpoint and merge-free 256-byte tokenizer;
 it does not export the learned-BPE model above. Broad export and
 quantization support are future work. Keep checkpoints and raw corpora
 local; load only trusted checkpoints and never execute generated code.
+

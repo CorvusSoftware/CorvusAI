@@ -9,8 +9,8 @@ labels are not releases or claims of model intelligence.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | Foundation rework | Mission, framework CLI, plain-text training quickstart | CI verified |
-| Core boundaries | Isolate application-specific experiments and dependencies | In review |
-| Project configuration | Reusable validated model, tokenizer and training recipes | Planned |
+| Core boundaries | Isolate application-specific experiments and dependencies | CI verified |
+| Project configuration | Reusable validated model, tokenizer and training recipes | In review |
 | General data | Reviewed TXT, Markdown, JSONL and code corpora, manifest integrity | Planned |
 | Neural model interface | Explicit extensibility contract and reference architectures | Planned |
 | Data and tokenizer scale | Streaming and efficient tokenization, reproducible splits | Planned |
@@ -34,3 +34,4 @@ branch. CorvusCode IDE development is suspended.
 The short contextual model pilot completed successfully but achieved 0/16
 correct tasks. This is not a successful coding capability benchmark.
 Independent security review and larger reviewed-data experiments remain open.
+

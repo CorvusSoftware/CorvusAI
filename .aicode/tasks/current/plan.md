@@ -1,9 +1,10 @@
-# Core boundaries
+# Project configuration
 
-Risk: STANDARD. Move the only application-dependent training pilot into an
-optional experiments package. Keep its explicit public symbols and module
-CLI available from the legacy path; preserve its implementation and reports.
-P0: clean interpreter imports core without applications; legacy exports and
-both pilot command help paths; existing plain-text and contextual chain tests.
-P1: Ruff and full Python CI, new contextual workflow command. Keep new
-project configuration and datasets for separate changes.
+Risk: STANDARD. Add versioned TOML model recipes with strict schema,
+relative input paths, data disjointness and token-length validation.
+Train the tokenizer and fresh model through existing APIs; write metadata,
+never reuse an output folder. Keep existing module CLIs/checkpoints intact.
+P0: invalid schema/data/paths reject before output; actual recipe CLI
+training -> checkpoint -> generation; legacy settings; output protection.
+P1: example recipe validation, core import boundary, Ruff, full CI.
+

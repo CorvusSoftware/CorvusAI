@@ -7,6 +7,7 @@ import sys
 from importlib import import_module
 
 COMMANDS = {
+    "project": ("corvusai.project", "Validate and train a model from a TOML recipe"),
     "prepare": ("corvusai.training.prepare", "Prepare a reviewed Python corpus manifest"),
     "tokenizer": ("corvusai.tokenization.bpe", "Learn a byte BPE tokenizer"),
     "train": ("corvusai.training.bpe_trainer", "Train or resume a BPE model"),
@@ -35,3 +36,4 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
+
