@@ -11,6 +11,7 @@ from pathlib import Path
 from corvusai.models.modern import ModernConfig
 from corvusai.tokenization.bpe import ByteBPE
 from corvusai.training.bpe_trainer import train_bpe
+from corvusai.training.manifest import load_manifest
 
 MODEL_DEFAULTS = {
     "architecture": "modern", "width": 128, "heads": 4, "kv_heads": 2,
@@ -55,7 +56,7 @@ def _read_corpus(path: Path) -> bytes:
 
 
 def prepare_project(config_path: Path) -> tuple[dict, ByteBPE]:
-    """Validate a versioned recipe and learn BPE from its training file only.
+    """Validate a versioned recipe and learn BPE from its training split only.
 
     Returns the resolved run metadata and the in-memory tokenizer. No files
     are written and no neural model is allocated during validation.
@@ -68,11 +69,17 @@ def prepare_project(config_path: Path) -> tuple[dict, ByteBPE]:
         raise ValueError(f"Unknown recipe fields: {', '.join(sorted(unknown))}")
     if type(recipe.get("version")) is not int or recipe["version"] != 1:
         raise ValueError("Recipe version must be 1")
-    data = _table(recipe, "data", {"train": "", "validation": ""})
+    data = _table(recipe, "data", {"train": "", "validation": "", "root": "", "manifest": ""})
     tokenizer_settings = _table(recipe, "tokenizer", {"merges": 256})
     model = _table(recipe, "model", MODEL_DEFAULTS)
     training = _table(recipe, "training", TRAINING_DEFAULTS)
-    if not data["train"].strip() or not data["validation"].strip():
+    manifest_mode = "root" in recipe["data"] or "manifest" in recipe["data"]
+    if manifest_mode:
+        if "train" in recipe["data"] or "validation" in recipe["data"]:
+            raise ValueError("Manifest and explicit training/validation paths are mutually exclusive")
+        if not data["root"].strip() or not data["manifest"].strip():
+            raise ValueError("Both manifest root and manifest file paths are required")
+    elif not data["train"].strip() or not data["validation"].strip():
         raise ValueError("Both training and validation file paths are required")
     if tokenizer_settings["merges"] < 0:
         raise ValueError("[tokenizer].merges must be nonnegative")
@@ -109,26 +116,44 @@ def prepare_project(config_path: Path) -> tuple[dict, ByteBPE]:
     if training["amp_dtype"] == "bf16" and not use_amp:
         raise ValueError("BF16 requires CUDA and mixed precision")
 
-    train_path = (config_path.parent / data["train"]).resolve()
-    validation_path = (config_path.parent / data["validation"]).resolve()
-    if train_path == validation_path:
-        raise ValueError("Training and validation paths must differ")
-    train_bytes = _read_corpus(train_path)
-    validation_bytes = _read_corpus(validation_path)
-    if train_bytes == validation_bytes:
-        raise ValueError("Training and validation files have identical content")
-    tokenizer = ByteBPE.train([train_bytes], merges=tokenizer_settings["merges"])
-    inputs = {}
-    for name, path, content in (
-        ("train", train_path, train_bytes), ("validation", validation_path, validation_bytes),
-    ):
-        tokens = len(tokenizer.encode_bytes(content))
-        if tokens <= model["context_length"]:
-            raise ValueError(f"{name} corpus has too few BPE tokens for context length")
-        inputs[name] = {
-            "path": str(path), "sha256": hashlib.sha256(content).hexdigest(),
-            "bytes": len(content), "tokens": tokens,
-        }
+    if manifest_mode:
+        root = (config_path.parent / data["root"]).resolve()
+        manifest = (config_path.parent / data["manifest"]).resolve()
+        verified = load_manifest(root, manifest)
+        tokenizer = ByteBPE.train([content for _, content in verified.train],
+                                  merges=tokenizer_settings["merges"])
+        inputs = {"root": str(root), "manifest": {"path": str(manifest), "sha256": verified.sha256}}
+        for name, documents in (("train", verified.train), ("validation", verified.validation)):
+            lengths = [len(tokenizer.encode_bytes(content)) for _, content in documents]
+            eligible = sum(length > model["context_length"] for length in lengths)
+            if eligible == 0:
+                raise ValueError(f"{name} corpus has too few BPE tokens for context length")
+            inputs[name] = {
+                "documents": len(documents), "eligible_documents": eligible,
+                "bytes": sum(len(content) for _, content in documents),
+                "tokens": sum(lengths),
+            }
+    else:
+        train_path = (config_path.parent / data["train"]).resolve()
+        validation_path = (config_path.parent / data["validation"]).resolve()
+        if train_path == validation_path:
+            raise ValueError("Training and validation paths must differ")
+        train_bytes = _read_corpus(train_path)
+        validation_bytes = _read_corpus(validation_path)
+        if train_bytes == validation_bytes:
+            raise ValueError("Training and validation files have identical content")
+        tokenizer = ByteBPE.train([train_bytes], merges=tokenizer_settings["merges"])
+        inputs = {}
+        for name, path, content in (
+            ("train", train_path, train_bytes), ("validation", validation_path, validation_bytes),
+        ):
+            tokens = len(tokenizer.encode_bytes(content))
+            if tokens <= model["context_length"]:
+                raise ValueError(f"{name} corpus has too few BPE tokens for context length")
+            inputs[name] = {
+                "path": str(path), "sha256": hashlib.sha256(content).hexdigest(),
+                "bytes": len(content), "tokens": tokens,
+            }
     return {
         "format": "corvus-project-run-v1", "recipe_version": 1,
         "recipe_path": str(config_path),
@@ -153,11 +178,15 @@ def train_project(config_path: Path, output: Path) -> None:
     tokenizer.save(tokenizer_path)
     metadata["tokenizer"]["sha256"] = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
     (output / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    train_bpe(
-        Path(metadata["data"]["train"]["path"]), tokenizer_path, output / "model",
-        validation_corpus=Path(metadata["data"]["validation"]["path"]),
-        **metadata["model"], **metadata["training"],
-    )
+    inputs = metadata["data"]
+    if "manifest" in inputs:
+        corpus = Path(inputs["root"])
+        source_options = {"manifest": Path(inputs["manifest"]["path"])}
+    else:
+        corpus = Path(inputs["train"]["path"])
+        source_options = {"validation_corpus": Path(inputs["validation"]["path"])}
+    train_bpe(corpus, tokenizer_path, output / "model",
+              **source_options, **metadata["model"], **metadata["training"])
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -181,3 +210,4 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
+

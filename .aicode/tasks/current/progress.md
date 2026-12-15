@@ -1,7 +1,7 @@
-# Project configuration
+# General data
 
 State: READY_FOR_REVIEW
-Added TOML v1 schema, validation/train CLI, original-text example, run metadata,
-tests and documentation. Next: confirm CI; then extend reviewed data preparation
-to general formats. No dependencies or checkpoint format changes.
+V4 opt-in preparation and verification, manifest recipe mode, original mixed
+sample, tests and docs. Next: verify CI, then neural model interface. No
+dependencies or checkpoint format changes; memory-based corpus processing.
 

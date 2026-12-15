@@ -1,8 +1,8 @@
 # Findings
 
-PR #20 merged into main, CI green. Existing train_bpe API supports explicit
-train and validation files; modern configuration validates dimensions, while
-legacy ignores custom dimensions. Recipe v1 deliberately uses single UTF-8
-files, fixed optimizer base LR and fresh runs only. Validation learns BPE
-in memory, reports metadata and does not allocate a model or test hardware.
+PR #21 merged, 344 passed. Existing manifest loader returns document bytes
+to both tokenizer and trainer; adding a versioned transformation here keeps
+existing training code unchanged. V4 JSONL file records stay in one split,
+but each text record becomes its own document. Raw file hash and document
+count verified; whole source rejected if any invalid or duplicate record.
 

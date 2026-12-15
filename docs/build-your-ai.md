@@ -60,14 +60,14 @@ Provide your own single training file and a different validation file
 that contain enough tokens for the selected context length. Review data
 rights, remove sensitive information and keep held-out material separate.
 The single-file route does not establish licensing or semantic deduplication.
-The existing verified directory manifest route still accepts Python
-corpora only; see [Dataset guide](dataset.md). General multi-format
-manifests, streaming and custom architecture registration
-are planned, not currently available.
+For multiple source files use a [verified dataset manifest](dataset.md),
+including optional V4 TXT, Markdown, JSONL text records and Python support.
+Both manifest and single-file recipes are supported. Streaming and custom
+architecture registration remain planned.
 
 ## Other operations
 
-- `corvusai prepare`: verified Python corpus manifests.
+- `corvusai prepare`: reviewed corpus manifests, with optional V4 formats.
 - `corvusai tokenizer`: train BPE from the training split or a local file.
 - `corvusai train-byte`: legacy raw byte pretraining.
 - `corvusai instruction train`: response-only instruction learning; see
@@ -81,4 +81,5 @@ currently requires a modern checkpoint and merge-free 256-byte tokenizer;
 it does not export the learned-BPE model above. Broad export and
 quantization support are future work. Keep checkpoints and raw corpora
 local; load only trusted checkpoints and never execute generated code.
+
 

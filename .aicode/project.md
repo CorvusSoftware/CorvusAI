@@ -47,8 +47,13 @@ No automatic transcript persistence or execution/edit commands in the REPL.
 
 Foundation rework: primary corvusai CLI, explicit single-file BPE learning and
 plain-text training example. Existing module CLIs/checkpoints preserved. General
-multi-format verified manifests and architecture plugins remain open.
-Project recipes: project.py accepts TOML v1, single disjoint UTF-8 train/validation
-files, learned BPE, existing modern or legacy BPE trainer; strict schema and fresh
-output directories with run.json metadata. No changes to checkpoint formats.
+architecture plugins remain open.
+Project recipes: project.py accepts TOML v1, single disjoint UTF-8 files or verified
+manifest root/path, learned BPE, existing modern or legacy BPE trainer; strict schema
+and fresh output directories with run.json metadata. No checkpoint format changes.
+V4 opt-in manifests select py/txt/md/jsonl, preserve raw source hashes; JSONL
+text records are distinct documents. File or declared group splits; reject exact,
+whitespace-normalized and Python token-equivalent duplicates before splitting
+and again at verification. V2/V3 remain Python-only and compatible.
+
 
