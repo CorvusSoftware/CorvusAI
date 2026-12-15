@@ -1,7 +1,7 @@
 # Reusable project recipes
 
 A version 1 TOML recipe describes a local, from-scratch language model
-experiment: its training and validation text, learned byte BPE tokenizer,
+experiment: its training and validation text or verified corpus manifest, learned byte BPE tokenizer,
 reference neural architecture and training settings. It is an alternative
 to passing all settings as command-line flags. No dependencies beyond the
 existing framework and Python 3.11+ are added.
@@ -28,12 +28,13 @@ recipe file's directory (absolute paths are also accepted). Output paths
 on the command line are relative to the working directory.
 
 The top-level `version = 1` and all four tables are required. Unknown
-keys, incorrect types and unsupported settings are rejected. The following
-values are defaults when a field is omitted; both data paths are required.
+keys, incorrect types and unsupported settings are rejected. Choose one
+of the two data path pairs below; they are mutually exclusive.
 
 | Table | Field | Default / accepted values |
 | --- | --- | --- |
-| data | train, validation | Required nonempty paths to separate UTF-8 files |
+| data | train, validation | Nonempty paths to two separate UTF-8 files |
+| data | root, manifest | Alternative: paths to a corpus directory and a verified V2/V3/V4 manifest |
 | tokenizer | merges | 256, nonnegative maximum number of learned merges |
 | model | architecture | modern; legacy also supported |
 | model | context_length, width, heads, kv_heads, layers | 64, 128, 4, 2, 2 |
@@ -52,15 +53,27 @@ The base optimizer learning rate is currently fixed by the BPE trainer.
 Mixed precision requires CUDA; BF16 also requires mixed precision.
 The seed is a nonnegative signed 64-bit integer.
 
-The version 1 recipe accepts one training file and one held-out validation
-file. Identical paths or file contents are rejected. The tokenizer is learned
-only from training bytes, and both files must have more BPE tokens than the
-context length. Review data rights and remove sensitive information before
-use; this is not a license audit or semantic deduplication.
+For explicit train/validation files, identical paths or file contents are
+rejected, and both files must have more BPE tokens than the context length.
+Alternatively use the verified manifest mode:
+
+```toml
+[data]
+root = "corpus"
+manifest = "dataset-manifest.json"
+```
+
+Prepare the manifest with `corvusai prepare`; see the working
+[mixed-format example](dataset.md#v4--reviewed-mixed-format-datasets).
+BPE learns only from the verified training split. Each split needs at least
+one document longer than the context; shorter documents still contribute
+to tokenizer learning in the training split but are skipped by the model
+trainer. Review data rights and remove sensitive information before use;
+this is not a license audit or semantic deduplication.
 
 ## Validation and run artifacts
 
-`validate` reads both files and learns the tokenizer in memory to check
+`validate` reads the explicit files or verifies both manifest splits and learns the tokenizer in memory to check
 the corpus and model settings without creating files or allocating a neural
 model. It does not check CUDA availability, GPU memory, or model quality.
 Both validation and training load data in memory; use modest corpora and
@@ -72,6 +85,8 @@ even a pre-existing empty directory), then writes:
 - `tokenizer.json`: the newly learned tokenizer.
 - `run.json`: recipe version, resolved settings, local paths, input sizes,
   token counts and SHA-256 fingerprints of the recipe, corpora and tokenizer.
+  In manifest mode it records the verified manifest hash and split-level
+  document/token/byte totals, including eligible document counts.
 - `model/latest.pt`, `model/best.pt` and `model/metrics.jsonl`: the ordinary
   BPE trainer's checkpoints and training/validation metrics.
 
@@ -82,5 +97,5 @@ checkpoint, use the existing `corvusai train --resume` command with matching
 settings; recipes do not automate resume. Keep local metadata (including
 absolute file paths), datasets and checkpoints out of Git.
 
-Verified directory manifests, broader datasets, architecture plugins,
-streaming and distributed training are separate roadmap items.
+Architecture plugins, streaming and distributed training are separate roadmap items.
+

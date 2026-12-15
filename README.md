@@ -34,8 +34,9 @@ BPE tokenizers, local CPU/CUDA training, checkpoint resume, validation,
 instruction fine-tuning and local inference. CorvusBrain is the reference
 model implementation, not a mandatory pretrained model or a single shared AI.
 GGUF export is currently limited to the modern merge-free byte model in F32.
-Arbitrary architecture plugins, general multi-format corpus preparation and
-large-scale training remain research goals, not supported features.
+Reviewed manifests support TXT, Markdown, JSONL text records and Python.
+Arbitrary architecture plugins and large-scale training remain research goals,
+not supported features.
 
 CorvusAgent and CorvusCode are optional experimental applications. They are
 not prerequisites for training or using a model. Their development is
@@ -119,4 +120,5 @@ CorvusAI is licensed under the **GNU Affero General Public License v3.0 only** (
 <div align="center">
   <sub>Built openly by <a href="https://github.com/CorvusSoftware">CorvusSoftware</a> · Research-first · No pretrained model weights required</sub>
 </div>
+
 

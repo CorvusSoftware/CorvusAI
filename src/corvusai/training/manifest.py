@@ -1,13 +1,21 @@
-"""Verify dataset manifests and return the exact bytes admitted to each split."""
+"""Verify source integrity and return the documents admitted to each split."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
-from corvusai.training.prepare import _ALLOWED_LICENSES, _SECRET_PATTERNS, _normalized_digest
+from corvusai.training.prepare import (
+    _ALLOWED_LICENSES,
+    _SECRET_PATTERNS,
+    _general_documents,
+    _general_fingerprints,
+    _normalized_digest,
+    _relative_path,
+    _validate_formats,
+)
 
 Document = tuple[str, bytes]
 
@@ -19,15 +27,8 @@ class VerifiedManifest:
     sha256: str
 
 
-def _source_path(root: Path, name: object) -> Path:
-    if not isinstance(name, str) or "\\" in name or ":" in name or "\x00" in name:
-        raise ValueError("Invalid manifest path")
-    relative = PurePosixPath(name)
-    if (
-        relative.is_absolute() or relative.as_posix() != name
-        or ".." in relative.parts or relative.suffix != ".py"
-    ):
-        raise ValueError(f"Invalid manifest path: {name}")
+def _source_path(root: Path, name: object, formats: tuple[str, ...] = ("py",)) -> Path:
+    relative = _relative_path(name, formats)
     path = root.joinpath(*relative.parts)
     # Reject symlinks at every level, including links inside the corpus root.
     current = root
@@ -49,12 +50,21 @@ def load_manifest(root: Path, manifest: Path) -> VerifiedManifest:
     payload = json.loads(raw)
     if not isinstance(payload, dict) or payload.get("format") not in (
         "corvus-dataset-manifest-v2", "corvus-dataset-manifest-v3",
+        "corvus-dataset-manifest-v4",
     ):
         raise ValueError("Unsupported dataset manifest format")
-    grouped = payload["format"] == "corvus-dataset-manifest-v3"
+    general = payload["format"] == "corvus-dataset-manifest-v4"
+    formats = _validate_formats(payload.get("formats")) if general else ("py",)
+    if general:
+        if payload.get("split_by") not in ("file", "group"):
+            raise ValueError("Invalid manifest split_by")
+        grouped = payload["split_by"] == "group"
+    else:
+        grouped = payload["format"] == "corvus-dataset-manifest-v3"
     seen_paths: set[str] = set()
     seen_hashes: set[str] = set()
     seen_normalized: set[str] = set()
+    seen_general: set[tuple[str, str]] = set()
     group_splits: dict[str, str] = {}
 
     def read_split(split: str) -> list[Document]:
@@ -66,7 +76,7 @@ def load_manifest(root: Path, manifest: Path) -> VerifiedManifest:
             if not isinstance(record, dict):
                 raise TypeError("Invalid manifest record")
             name = record.get("path")
-            path = _source_path(root, name)
+            path = _source_path(root, name, formats)
             if name in seen_paths:
                 raise ValueError(f"Duplicate manifest path: {name}")
             license_id = record.get("license")
@@ -78,6 +88,8 @@ def load_manifest(root: Path, manifest: Path) -> VerifiedManifest:
                     raise ValueError(f"Missing or invalid repository group: {name}")
                 if group_splits.setdefault(group, split) != split:
                     raise ValueError("Repository group overlaps training and validation")
+            elif general and "group" in record:
+                raise ValueError("Unexpected group in file-split manifest")
             data = path.read_bytes()
             digest = hashlib.sha256(data).hexdigest()
             size = record.get("bytes")
@@ -91,15 +103,30 @@ def load_manifest(root: Path, manifest: Path) -> VerifiedManifest:
                 raise ValueError(f"Invalid UTF-8 source: {name}") from exc
             if any(pattern.search(data) for pattern in _SECRET_PATTERNS):
                 raise ValueError(f"Potential secret in manifest source: {name}")
-            normalized = _normalized_digest(data)
-            if digest in seen_hashes or normalized in seen_normalized:
-                raise ValueError(f"Duplicate or near-duplicate manifest content: {name}")
+            if general:
+                extracted = _general_documents(name, data)
+                count = record.get("documents")
+                if type(count) is not int or count != len(extracted):
+                    raise ValueError(f"Manifest document count mismatch: {name}")
+                if any(pattern.search(content)
+                       for _, content in extracted for pattern in _SECRET_PATTERNS):
+                    raise ValueError(f"Potential secret in manifest source: {name}")
+                fingerprints = _general_fingerprints(name, extracted)
+                if fingerprints & seen_general:
+                    raise ValueError(f"Duplicate or near-duplicate manifest content: {name}")
+                seen_general.update(fingerprints)
+                documents.extend(extracted)
+            else:
+                normalized = _normalized_digest(data)
+                if digest in seen_hashes or normalized in seen_normalized:
+                    raise ValueError(f"Duplicate or near-duplicate manifest content: {name}")
+                seen_hashes.add(digest)
+                seen_normalized.add(normalized)
+                documents.append((name, data))
             seen_paths.add(name)
-            seen_hashes.add(digest)
-            seen_normalized.add(normalized)
-            documents.append((name, data))
         return sorted(documents, key=lambda document: document[0])
 
     train = read_split("train")
     validation = read_split("validation")
     return VerifiedManifest(train, validation, hashlib.sha256(raw).hexdigest())
+

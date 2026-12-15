@@ -9,7 +9,7 @@ from local Python files. It uses no pretrained vocabulary or external model.
 .\.venv\Scripts\python.exe -m corvusai.tokenization.benchmark --tokenizer checkpoints/tokenizer.json --input data
 ```
 
-Dataset preparation requires at least two accepted unique nonempty `.py` files.
+Default dataset preparation requires at least two accepted unique nonempty `.py` files; select additional formats explicitly with `--formats`.
 The manifest records paths, declared licenses and SHA-256 hashes, and removes
 exact and simple token-equivalent duplicates. With V1.3, `--manifest` validates
 both splits and learns BPE merges from the training split only; see
@@ -25,5 +25,6 @@ The simple reference implementation is intentionally not optimized for
 multi-gigabyte corpora.
 
 The core CLI also accepts an explicitly selected single corpus file for BPE
-learning (including ordinary text). Directory discovery and verified manifests
-remain Python-only. Use training data only; see [Build your own AI](build-your-ai.md).
+learning (including ordinary text). Unmanifested directory discovery remains Python-only; verified V4 manifests
+support TXT, Markdown, JSONL text records and Python. Use training data only; see [Build your own AI](build-your-ai.md).
+
