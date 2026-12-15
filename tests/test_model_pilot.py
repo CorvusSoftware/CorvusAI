@@ -1,6 +1,8 @@
 """Contextual training chain and held-out evaluation regression tests."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,10 +10,30 @@ import torch
 
 from corvusai.corvuscode import context_instruction
 from corvusai.evaluation.restricted import check_expression
+from corvusai.experiments import model_pilot
+from corvusai.experiments.model_pilot import GOAL, build_dataset, build_tasks, run_pilot
 from corvusai.tokenization.bpe import ByteBPE
+from corvusai.training import model_pilot as legacy_pilot
 from corvusai.training.instruction import check_disjoint, read_examples
 from corvusai.training.manifest import load_manifest
-from corvusai.training.model_pilot import GOAL, build_dataset, build_tasks, run_pilot
+
+
+def test_legacy_pilot_exports():
+    for name in ("FAMILIES", "GOAL", "SPLITS", "Task", "build_dataset", "build_tasks",
+                 "evaluate", "main", "run_pilot"):
+        assert getattr(legacy_pilot, name) is getattr(model_pilot, name)
+
+
+@pytest.mark.parametrize("module", [
+    "corvusai.training.model_pilot", "corvusai.experiments.model_pilot",
+])
+def test_pilot_cli_help(module):
+    result = subprocess.run(
+        [sys.executable, "-m", module, "--help"],
+        check=True, capture_output=True, text=True, timeout=60,
+    )
+    assert "--pretrain-steps" in result.stdout
+    assert "--sft-steps" in result.stdout
 
 
 def test_contextual_dataset_and_heldout_sources(tmp_path: Path):

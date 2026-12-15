@@ -23,6 +23,8 @@ experimental models as production-ready.
 - `src/corvusai/tokenization/` — byte and BPE tokenization.
 - `src/corvusai/training/` — datasets, evaluation, and training entry points.
 - `src/corvusai/inference/` — local checkpoint-based text generation.
+- `src/corvusai/experiments/` — optional application-specific experiments;
+  never required by core APIs. `training/model_pilot.py` is a compatibility entry point.
 - `tests/` — regression and smoke tests.
 - `docs/` — architecture, training, tokenizer, and inference documentation.
 

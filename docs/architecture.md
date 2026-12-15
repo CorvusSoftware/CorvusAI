@@ -17,9 +17,11 @@ scope is causal language-model research, not a general multimodal framework.
 
 The intended dependency direction is applications -> model APIs -> neural,
 tokenizer and data primitives. Core training and inference must not require
-an agent or IDE. The contextual model pilot still imports CorvusCode and is
-an application-specific experiment; isolating it is a future cleanup, not
-a completed package migration.
+an agent or IDE. The contextual model pilot lives in
+`corvusai.experiments.model_pilot` and uses CorvusCode explicitly. The old
+`corvusai.training.model_pilot` import and module command are compatibility
+entry points only; no core CLI command loads them. A clean-interpreter
+regression test guards the core packages against application imports.
 
 `corvusai` is the primary framework CLI. Existing module entry points and
 checkpoint formats remain supported. `corvuscode` and the agent engines

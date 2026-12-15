@@ -32,10 +32,11 @@ generation is not a test of general intelligence.
 
 ## Customize your model
 
-Select legacy or modern Transformer and adjust width, heads, layers,
-context length and (modern only) KV heads. Width must be divisible by the
-number of heads; modern attention also requires heads divisible by KV heads
-and an even head dimension. Tokenizer vocabulary size is derived from the
+Select the modern Transformer to adjust width, heads, layers, context length
+and KV heads. Width must be divisible by the number of heads; modern attention
+also requires heads divisible by KV heads and an even head dimension. The
+legacy BPE trainer uses its original fixed width, head count and layer count;
+its vocabulary and context length remain configurable. Tokenizer vocabulary size is derived from the
 learned tokenizer. Set seed, steps, batch size and gradient accumulation
 explicitly. Choose CPU or CUDA depending on your installed PyTorch build
 and available hardware. See `corvusai train --help` and
