@@ -25,9 +25,11 @@ TRAINING_DEFAULTS = {
 
 
 def _table(recipe: dict, name: str, defaults: dict) -> dict:
+    if name not in recipe:
+        raise ValueError(f"Missing [{name}] table")
     table = recipe.get(name)
     if not isinstance(table, dict):
-        raise ValueError(f"Missing or invalid [{name}] table")
+        raise TypeError(f"Invalid [{name}] table")
     unknown = table.keys() - defaults.keys()
     if unknown:
         raise ValueError(f"Unknown [{name}] fields: {', '.join(sorted(unknown))}")
@@ -173,7 +175,7 @@ def main(argv: list[str] | None = None) -> None:
             print(json.dumps(metadata, indent=2))
         else:
             train_project(args.config, args.output)
-    except (OSError, ValueError) as exc:
+    except (OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
 
 

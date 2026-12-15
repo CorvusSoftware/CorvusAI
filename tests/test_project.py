@@ -11,7 +11,6 @@ from corvusai.cli import main
 from corvusai.project import prepare_project, train_project
 from corvusai.tokenization.bpe import ByteBPE
 
-
 RECIPE = """version = 1
 [data]
 train = "train.txt"
@@ -39,7 +38,9 @@ def recipe(tmp_path: Path) -> Path:
     directory = tmp_path / "recipe"
     directory.mkdir()
     (directory / "train.txt").write_text("The birds sing in the garden.\n" * 8, encoding="utf-8")
-    (directory / "validation.txt").write_text("The flowers grow in the rain.\n" * 8, encoding="utf-8")
+    (directory / "validation.txt").write_text(
+        "The flowers grow in the rain.\n" * 8, encoding="utf-8",
+    )
     path = directory / "project.toml"
     path.write_text(RECIPE, encoding="utf-8")
     return path
