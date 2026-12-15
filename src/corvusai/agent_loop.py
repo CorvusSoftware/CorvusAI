@@ -63,8 +63,10 @@ def _evidence(result: object, preview: dict) -> tuple[bytes, str]:
             or result.get("approval_sha256") != preview["approval_sha256"]):
         raise ValueError("Execution evidence does not match preview")
     xml = result.get("junit_xml")
-    if not isinstance(xml, str):
+    if xml is None:
         raise ValueError("Execution result has no JUnit evidence")
+    if not isinstance(xml, str):
+        raise TypeError("JUnit evidence must be a string")
     raw = xml.encode("utf-8")
     if _sha(raw) != result.get("junit_sha256"):
         raise ValueError("JUnit fingerprint mismatch")

@@ -137,6 +137,8 @@ def test_missing_evidence_and_inconsistent_exit_rejected(workflow):
     root, session, baseline = workflow
     with pytest.raises(ValueError, match="no JUnit"):
         agent_loop.propose(root, PATHS, session, {**baseline, "junit_xml": None}, "x = 2\n")
+    with pytest.raises(TypeError, match="must be a string"):
+        agent_loop.propose(root, PATHS, session, {**baseline, "junit_xml": 123}, "x = 2\n")
     with pytest.raises(ValueError, match="disagrees"):
         agent_loop.propose(root, PATHS, session, {**baseline, "exit_code": 0}, "x = 2\n")
 
