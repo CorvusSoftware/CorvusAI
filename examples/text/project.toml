@@ -1,0 +1,24 @@
+version = 1
+
+[data]
+train = "train.txt"
+validation = "validation.txt"
+
+[tokenizer]
+merges = 16
+
+[model]
+architecture = "modern"
+context_length = 32
+width = 32
+heads = 4
+kv_heads = 2
+layers = 1
+
+[training]
+device = "cpu"
+seed = 42
+steps = 20
+batch_size = 2
+eval_every = 5
+checkpoint_every = 5

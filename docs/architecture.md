@@ -7,6 +7,7 @@ scope is causal language-model research, not a general multimodal framework.
 
 | Layer | Current implementation |
 | --- | --- |
+| Project | Versioned TOML recipes, validation and run metadata |
 | Data | Local corpus loading, Python manifests with reviewed license declarations |
 | Tokenizer | Byte and deterministic byte-level BPE |
 | Neural model | Configurable reference legacy and modern CorvusBrain Transformers |
@@ -39,3 +40,4 @@ Do not execute generated code.
 The modern Transformer validates the number of cache layers, the key/value tensor shapes and their device before applying attention. A valid cache layer has shape `[batch, kv_heads, cached_tokens, head_dim]`, where `head_dim = width / heads`. All layers must share the same cached-token length. Malformed caches raise `ValueError` rather than being passed to PyTorch attention operations. CPU regression tests cover valid cached-versus-full logits and malformed cache shapes.
 
 This hardening does not increase the model's context window or guarantee a particular GPU attention kernel. The legacy checkpoint format and the opt-in `--architecture modern` selection remain unchanged.
+

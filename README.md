@@ -71,6 +71,14 @@ text is not guaranteed. On Linux/macOS, activate the virtual environment and
 use `corvusai` directly. See [Build your own AI](docs/build-your-ai.md) for
 the workflow, configuration options and current limitations.
 
+For repeatable experiments, define your own settings in a TOML
+[project recipe](docs/project-recipes.md). After activating the environment:
+
+```sh
+corvusai project validate --config examples/text/project.toml
+corvusai project train --config examples/text/project.toml --output checkpoints/recipe-demo
+```
+
 `corvusai --help` lists the framework commands. The older module entry points
 and `corvuscode` remain available. No agent, Docker or external inference
 service is required for the core training workflow.
@@ -81,7 +89,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 
 | Topic | Documentation |
 | --- | --- |
-| Build your own model | [From-scratch quickstart](docs/build-your-ai.md) |
+| Build your own model | [From-scratch quickstart](docs/build-your-ai.md) · [Project recipes](docs/project-recipes.md) |
 | Design and roadmap | [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) |
 | Training and checkpoints | [Training guide](docs/training.md) · [Training Engine](docs/training-engine.md) |
 | Tokenization and data preparation | [Tokenizer guide](docs/tokenizer.md) |
@@ -111,3 +119,4 @@ CorvusAI is licensed under the **GNU Affero General Public License v3.0 only** (
 <div align="center">
   <sub>Built openly by <a href="https://github.com/CorvusSoftware">CorvusSoftware</a> · Research-first · No pretrained model weights required</sub>
 </div>
+
