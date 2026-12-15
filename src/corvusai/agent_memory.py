@@ -236,7 +236,7 @@ def resume_task(store: Path, repo: Path, identifier: str, *, limit: int = 20) ->
             "notes_are_operator_assertions": True}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
@@ -259,7 +259,7 @@ def main() -> None:
     for command in commands.choices.values():
         command.add_argument("--store", type=Path, required=True)
         command.add_argument("--repo", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "init":
         result = init_memory(args.store, args.repo)
     elif args.command == "put":

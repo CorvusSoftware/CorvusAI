@@ -2,7 +2,7 @@
 
 Python 3.11+, PyTorch, setuptools src layout, AGPL-3.0-only.
 CorvusBrain trains from random initialization; CorvusAgent has a read-only
-runtime and CorvusCode is a future product. No pretrained weights or hosted inference APIs.
+runtime and CorvusCode has an integrated CLI prototype. No pretrained weights or hosted inference APIs.
 CI: install editable with dev extras; run ruff check . and python -m pytest -q.
 Dataset preparation: training/prepare.py; manifest verification: training/manifest.py;
 BPE: tokenization/bpe.py; pretraining: training/bpe_trainer.py.
@@ -25,3 +25,5 @@ V2.2: agent_verify.py compares scoped snapshots and operator-supplied JUnit.
 No test execution or attestation; PASS is scoped, not the overall Quality Gate.
 V2.3: agent_memory.py stores explicit reviewed notes and task state in a local
 bounded JSON store, bound to checkout. No automatic ingestion or permissions.
+V3.0: corvuscode.py combines inspection, optional bounded BPE advice and
+explicit delegation to existing engines. Model responses never invoke tools.

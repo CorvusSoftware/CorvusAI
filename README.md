@@ -28,7 +28,7 @@
 The project has two long-term goals:
 
 - **CorvusBrain** — the language model, tokenizer, training pipeline, and inference runtime.
-- **CorvusCode** — a future coding assistant powered by CorvusBrain.
+- **CorvusCode** — an experimental local coding assistant interface powered by CorvusBrain and CorvusAgent.
 
 The repository is experimental. Its small reference models and sample datasets are intended for learning, reproducible experiments, and incremental development—not reliable code generation or production use.
 
@@ -85,6 +85,7 @@ The README is deliberately **version-neutral**. Detailed features, experiments, 
 | Instruction training | [Instruction Engine](docs/instruction-engine.md) |
 | Agent runtime, editing and verification | [CorvusAgent](docs/corvus-agent.md) · [Editing Engine](docs/agent-editing.md) · [Verification Engine](docs/agent-verification.md) |
 | Agent task memory | [Memory Engine](docs/agent-memory.md) |
+| Integrated coding assistant CLI | [CorvusCode](docs/corvuscode.md) |
 | BPE training and generation | [BPE integration](docs/bpe-training.md) |
 | Modern Transformer architecture | [V1.1 architecture](docs/modern-architecture.md) |
 | Modern BPE training and KV-cache inference | [V1.2 integration](docs/modern-integration.md) |

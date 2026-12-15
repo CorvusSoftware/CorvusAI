@@ -1,6 +1,6 @@
-# V2.3 Memory Engine
+# V3.0 CorvusCode
 
 State: READY_FOR_REVIEW
-Explicit local memory store, task resume, search, update/forget and tests prepared.
-Next: check Ruff and full Pytest and obtain independent review.
-Automatic ingestion and cross-session model orchestration remain future work.
+Integrated CLI, inspection, bounded model advice, delegated workflow and tests
+prepared. Next: verify CI, obtain independent review, train and evaluate a
+longer-context model on held-out coding tasks. No production capability claim.

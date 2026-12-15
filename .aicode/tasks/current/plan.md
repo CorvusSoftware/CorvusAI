@@ -1,7 +1,7 @@
-# V2.3 Memory Engine
+# V3.0 CorvusCode
 
-Risk: STANDARD (local persistence and untrusted text).
-Add explicit bounded project memory, task/linked-note retrieval, update and
-forget, with atomic single-writer updates and no automatic source ingestion.
-P0: persistence, project binding, invalid records, task links, stale/corrupt
-store handling, write failure cleanup, CLI resume. P1: full CI and review.
+Risk: STANDARD (CLI integration and model context boundary).
+Compose existing engines; add read-only inspection and bounded local advice.
+Preserve explicit edit approval and existing CLI contracts. P0: context scope,
+overflow rejection, untrusted model output, real checkpoint smoke, end-to-end
+operator workflow and verification exit code. P1: full CI and independent review.

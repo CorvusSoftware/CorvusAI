@@ -134,7 +134,7 @@ def apply_edit(root: Path, name: str, preview: object, approval: str) -> dict:
             "approval_sha256": approval, "applied": True}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     preview = commands.add_parser("preview")
@@ -146,7 +146,7 @@ def main() -> None:
     for command in commands.choices.values():
         command.add_argument("--repo", type=Path, required=True)
         command.add_argument("--file", required=True, help="Explicitly approved relative Python file")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "preview":
         source = _read_bounded(args.replacement, MAX_FILE_BYTES).decode("utf-8")
         result = preview_edit(args.repo, args.file, source)

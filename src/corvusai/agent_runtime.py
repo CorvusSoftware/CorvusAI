@@ -215,7 +215,7 @@ def run_plan(root: Path, paths: list[str], plan: object) -> dict:
             "actions_completed": len(observations), "observations": observations}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     plan = commands.add_parser("plan")
@@ -233,7 +233,7 @@ def main() -> None:
     run.add_argument("--plan", type=Path, required=True)
     for command in commands.choices.values():
         command.add_argument("--file", action="append", required=True, help="Approved relative file")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "plan":
         result = make_plan(args.goal, args.file, args.query)
     elif args.command == "propose":
