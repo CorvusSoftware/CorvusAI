@@ -61,3 +61,6 @@ test execution are separate future milestones requiring a reviewed design.
 
 For a separate operator-approved single-file replacement workflow, see
 [Editing Engine](agent-editing.md). It is not a tool in the read-only runtime.
+
+For read-only comparison of source snapshots and externally produced test
+reports, see [Verification Engine](agent-verification.md).

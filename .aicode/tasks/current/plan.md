@@ -1,8 +1,8 @@
-# V2.1 Editing Engine
+# V2.2 Verification Engine
 
-Risk: DEEP (filesystem mutation and explicit approval boundary).
-Keep V2.0 read-only. Add separate single-file preview/apply CLI with exact
-approval digest, stale-source check, bounded UTF-8 Python parsing and staged
-atomic replace. P0: approval/target/diff tampering, stale content, path/link
-restrictions, failure cleanup, preserved bytes/mode and no code execution.
-P1: Ruff and full Pytest, independent security review.
+Risk: STANDARD (bounded untrusted evidence parsing; no code execution).
+Compare same-scope before/after snapshots and external JUnit reports; check
+current hashes and compile Python without executing it. Distinguish missing
+proof from failures and regressions. P0: malformed XML/DTD, count consistency,
+missing/failed/skipped tests, stale snapshots, compilation and CLI exit status.
+P1: Ruff and full Pytest; independent review.

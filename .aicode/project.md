@@ -21,3 +21,5 @@ No code execution or writes; model proposals are separate from execution.
 V2.1: agent_edit.py previews one existing Python file and applies only with
 an operator-supplied digest bound to target, bytes and mode. V2.0 stays read-only.
 No code execution; stable trusted checkout required, not a race-proof sandbox.
+V2.2: agent_verify.py compares scoped snapshots and operator-supplied JUnit.
+No test execution or attestation; PASS is scoped, not the overall Quality Gate.

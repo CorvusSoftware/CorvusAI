@@ -1,6 +1,6 @@
-# V2.1 Editing Engine
+# V2.2 Verification Engine
 
 State: READY_FOR_REVIEW
-Single-file preview/apply, approval checks, regression tests and docs prepared.
-Next: check Ruff and full Pytest; obtain independent filesystem/security review.
-Do not mark DONE until required evidence is available.
+Snapshot, bounded JUnit parser, scoped verdict, CLI and tests prepared.
+Next: check Ruff and full Pytest and obtain independent review.
+Isolated execution and authenticated evidence remain future work.
