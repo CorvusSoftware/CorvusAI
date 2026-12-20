@@ -34,3 +34,10 @@ def test_invalid_split_inputs() -> None:
         split_documents(documents(2))
     with pytest.raises(DataError):
         split_documents(documents(3) * 2)
+
+
+def test_conflicting_document_identity() -> None:
+    docs = documents(3)
+    docs.append(normalize_document(Document("new text", docs[0].provenance)))
+    with pytest.raises(DataError, match="Duplicate source/document"):
+        split_documents(docs)

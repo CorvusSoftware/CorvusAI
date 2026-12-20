@@ -8,6 +8,8 @@ from corvusai.data.records import Document
 
 
 def normalize_document(document: Document) -> Document:
+    if not isinstance(document.text, str):
+        raise DataError("Document text must be a string")
     text = document.text.replace("\r\n", "\n").replace("\r", "\n")
     if not text.strip():
         raise DataError("Document must contain non-whitespace text")

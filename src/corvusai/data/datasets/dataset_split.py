@@ -6,7 +6,7 @@ from hashlib import sha256
 
 from corvusai.core.errors import DataError
 from corvusai.data.configuration import SplitConfig
-from corvusai.data.ingestion.provenance import content_sha256
+from corvusai.data.preprocessing.deduplication import deduplicate_documents
 from corvusai.data.records import Document
 
 
@@ -23,15 +23,13 @@ def split_documents(
     if type(seed) is not int or not 0 <= seed < 2**64:
         raise DataError("Seed must be an unsigned 64-bit integer")
     docs = tuple(documents)
-    hashes = {doc.text_sha256 for doc in docs}
-    if len(docs) < 3 or len(hashes) != len(docs):
+    checked = deduplicate_documents(docs)
+    if len(docs) < 3 or len(checked) != len(docs):
         raise DataError("At least three unique normalized documents are required")
-    if any(content_sha256(doc.text.encode()) != doc.text_sha256 for doc in docs):
-        raise DataError("Document fingerprint mismatch")
 
     prefix = seed.to_bytes(8, "big")
     ordered = sorted(
-        docs,
+        checked,
         key=lambda doc: (sha256(prefix + bytes.fromhex(doc.text_sha256)).digest(), doc.text_sha256),
     )
     split = split if split is not None else SplitConfig()

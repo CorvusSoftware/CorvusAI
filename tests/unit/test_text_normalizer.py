@@ -39,3 +39,10 @@ def test_reject_unnormalized_or_repeated_identity() -> None:
     a = normalize_document(document("a"))
     with pytest.raises(DataError):
         deduplicate_documents([a, a])
+
+
+def test_conflicting_source_provenance() -> None:
+    a = normalize_document(document("one", "a"))
+    b = normalize_document(Document("two", (Provenance("s", "b", "Apache-2.0", "0" * 64),)))
+    with pytest.raises(DataError, match="Conflicting provenance"):
+        deduplicate_documents([a, b])
