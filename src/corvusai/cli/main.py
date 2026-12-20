@@ -5,6 +5,7 @@ import sys
 from collections.abc import Sequence
 
 from corvusai.cli.data_commands import prepare_data_command, train_tokenizer_command
+from corvusai.cli.model_commands import model_info_command
 from corvusai.core.configuration import load_runtime_config
 from corvusai.core.errors import CorvusAIError
 from corvusai.runtime.device import device_backend, resolve_device
@@ -27,6 +28,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     train.add_argument("config")
     train.add_argument("--corpus", required=True)
     train.add_argument("--output", required=True)
+    info = subcommands.add_parser("model-info", help="Inspect and test a fresh CPU model")
+    info.add_argument("config")
+    info.add_argument(
+        "--tokenizer", help="Verify actual vocabulary size against tokenizer artifact"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -49,8 +55,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("Runtime configuration: valid")
         elif args.command == "prepare-data":
             prepare_data_command(args.config, args.output)
-        else:
+        elif args.command == "train-tokenizer":
             train_tokenizer_command(args.config, args.corpus, args.output)
+        else:
+            model_info_command(args.config, args.tokenizer)
     except (CorvusAIError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
