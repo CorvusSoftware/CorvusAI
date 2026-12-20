@@ -1,4 +1,4 @@
-name: Phase 1 CI
+name: CorvusAI CI
 
 on:
   push:
@@ -40,5 +40,9 @@ jobs:
         run: uv run --no-sync python -c "from pathlib import Path; import subprocess; subprocess.run(['uv', 'pip', 'install', '--reinstall', '--no-deps', str(next(Path('dist').glob('*.whl')))], check=True)"
       - name: Verify installed CLI
         run: uv run --no-sync corvusai doctor
+      - name: Verify installed corpus preparation
+        run: uv run --no-sync corvusai prepare-data configs/data.toml --output artifacts/ci-corpus
+      - name: Verify installed tokenizer training
+        run: uv run --no-sync corvusai train-tokenizer configs/data.toml --corpus artifacts/ci-corpus --output artifacts/ci-tokenizer.json
       - name: Verify authored punctuation
         run: uv run --no-sync python -c "import pathlib, subprocess; paths = subprocess.check_output(['git', 'ls-files'], text=True).splitlines(); bad = [p for p in paths if pathlib.Path(p).suffix in ('.md', '.py', '.toml', '.yml', '.yaml') and any(c in pathlib.Path(p).read_text(encoding='utf-8') for c in (chr(8211), chr(8212)))]; assert not bad, bad"
