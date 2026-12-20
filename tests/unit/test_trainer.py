@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+import pytest
 import torch
 
 from corvusai.data.datasets.language_modeling_dataset import LanguageModelingDataset
@@ -68,3 +69,20 @@ def test_token_weighted_accumulation_matches_effective_batch() -> None:
     for left, right in zip(a.model.parameters(), b.model.parameters(), strict=True):
         torch.testing.assert_close(left, right, rtol=2e-4, atol=2e-6)
     assert a.state.tokens_seen == b.state.tokens_seen
+
+
+def test_nonboundary_resume_cursor_rejected() -> None:
+    from corvusai.core.errors import TrainingError
+    from corvusai.training.optimizer import create_optimizer
+    from corvusai.training.training_state import TrainingState
+
+    model_config, data, config = fixture()
+    model = CausalTransformer(model_config)
+    with pytest.raises(TrainingError, match="cursor"):
+        Trainer(
+            model,
+            data,
+            config,
+            optimizer=create_optimizer(model, config),
+            state=TrainingState(step=1, epoch=0, offset=0, tokens_seen=4, micro_batches=2),
+        )

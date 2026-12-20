@@ -47,6 +47,16 @@ class Trainer:
             or (self.state.step > 0 and optimizer is None)
         ):
             raise TrainingError("Incompatible model, dataset or training state")
+        batches_per_epoch = (len(dataset) + config.batch_size - 1) // config.batch_size
+        if (
+            self.state.offset >= len(dataset)
+            or self.state.offset % config.batch_size
+            or self.state.micro_batches
+            != self.state.epoch * batches_per_epoch + self.state.offset // config.batch_size
+            or self.state.tokens_seen
+            > self.state.micro_batches * config.batch_size * config.sequence_length
+        ):
+            raise TrainingError("Training cursor does not match completed micro-batches")
         self.optimizer = optimizer if optimizer is not None else create_optimizer(model, config)
         parameters = [p for group in self.optimizer.param_groups for p in group["params"]]
         expected = [p for p in model.parameters() if p.requires_grad]
