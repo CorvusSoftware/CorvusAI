@@ -23,3 +23,7 @@ class DataError(CorvusAIError):
 
 class TokenizerError(CorvusAIError):
     """Invalid tokenizer input or artifact."""
+
+
+class ModelError(CorvusAIError):
+    """Invalid model input or unsupported reference execution."""
