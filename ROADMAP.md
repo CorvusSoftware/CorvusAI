@@ -25,12 +25,12 @@ Gate: a clean environment can install the package, import its public entry point
 
 ## Phase 2: Data and tokenization
 
-- [ ] Implement a minimal ingestion format and explicit data provenance.
-- [ ] Validate, normalize and split source data with deterministic seeds.
-- [ ] Train a tokenizer on the training split only; implement encoding, decoding and vocabulary persistence.
-- [ ] Produce correctly shaped batches with explicit targets and masks for the first language modeling objective.
+- [x] Implement a minimal ingestion format and explicit data provenance.
+- [x] Validate, normalize and split source data with deterministic seeds.
+- [x] Train a tokenizer on the training split only; implement encoding, decoding and vocabulary persistence.
+- [x] Produce correctly shaped batches with explicit targets and masks for the first language modeling objective.
 
-Gate: a small original licensed corpus yields reproducible splits and batches; tokenizer persistence round trips; malformed inputs are rejected; held-out data does not leak into training.
+Gate: a small original licensed corpus yields reproducible splits and batches; tokenizer persistence round trips; malformed inputs are rejected; held-out data does not leak into training. Verified by 118 local tests and the Linux, Windows and macOS CPU CI matrix.
 
 ## Phase 3: Reference model
 

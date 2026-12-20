@@ -15,3 +15,11 @@ class DeviceUnavailableError(CorvusAIError):
 
 class PrecisionNotSupportedError(CorvusAIError):
     """Requested precision cannot be used."""
+
+
+class DataError(CorvusAIError):
+    """Invalid source, corpus or dataset."""
+
+
+class TokenizerError(CorvusAIError):
+    """Invalid tokenizer input or artifact."""
