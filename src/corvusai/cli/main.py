@@ -6,6 +6,7 @@ from collections.abc import Sequence
 
 from corvusai.cli.data_commands import prepare_data_command, train_tokenizer_command
 from corvusai.cli.model_commands import model_info_command
+from corvusai.cli.training_commands import evaluate_command, resume_command, train_command
 from corvusai.core.configuration import load_runtime_config
 from corvusai.core.errors import CorvusAIError
 from corvusai.runtime.device import device_backend, resolve_device
@@ -33,6 +34,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     info.add_argument(
         "--tokenizer", help="Verify actual vocabulary size against tokenizer artifact"
     )
+    training = subcommands.add_parser("train", help="Train a fresh CPU reference model")
+    training.add_argument("config")
+    training.add_argument("--model", required=True)
+    training.add_argument("--corpus", required=True)
+    training.add_argument("--tokenizer", required=True)
+    training.add_argument("--output", required=True)
+    training.add_argument("--until-step", type=int)
+    resume = subcommands.add_parser("resume", help="Resume a verified checkpoint")
+    resume.add_argument("checkpoint")
+    resume.add_argument("--corpus", required=True)
+    resume.add_argument("--tokenizer", required=True)
+    resume.add_argument("--output", required=True)
+    resume.add_argument("--until-step", type=int)
+    evaluate = subcommands.add_parser("evaluate", help="Evaluate a verified checkpoint")
+    evaluate.add_argument("checkpoint")
+    evaluate.add_argument("--corpus", required=True)
+    evaluate.add_argument("--tokenizer", required=True)
     args = parser.parse_args(argv)
 
     try:
@@ -57,8 +75,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             prepare_data_command(args.config, args.output)
         elif args.command == "train-tokenizer":
             train_tokenizer_command(args.config, args.corpus, args.output)
-        else:
+        elif args.command == "model-info":
             model_info_command(args.config, args.tokenizer)
+        elif args.command == "train":
+            train_command(
+                args.config,
+                args.model,
+                args.corpus,
+                args.tokenizer,
+                args.output,
+                until_step=args.until_step,
+            )
+        elif args.command == "resume":
+            resume_command(
+                args.checkpoint,
+                args.corpus,
+                args.tokenizer,
+                args.output,
+                until_step=args.until_step,
+            )
+        else:
+            evaluate_command(args.checkpoint, args.corpus, args.tokenizer)
     except (CorvusAIError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

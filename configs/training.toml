@@ -1,0 +1,30 @@
+[training]
+seed = 42
+device = "cpu"
+precision = "float32"
+sequence_length = 128
+batch_size = 2
+gradient_accumulation_steps = 4
+max_steps = 1000
+max_gradient_norm = 1.0
+
+[optimizer]
+learning_rate = 0.0003
+weight_decay = 0.1
+beta1 = 0.9
+beta2 = 0.95
+epsilon = 0.00000001
+
+[scheduler]
+warmup_steps = 100
+min_learning_rate = 0.00003
+
+[evaluation]
+interval_steps = 100
+batch_size = 2
+
+[checkpoint]
+interval_steps = 100
+
+[logging]
+interval_steps = 10

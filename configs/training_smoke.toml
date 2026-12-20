@@ -1,0 +1,21 @@
+# Small end-to-end verification, not a model quality experiment.
+[training]
+sequence_length = 16
+batch_size = 2
+gradient_accumulation_steps = 2
+max_steps = 2
+
+[optimizer]
+
+[scheduler]
+warmup_steps = 1
+
+[evaluation]
+interval_steps = 1
+batch_size = 2
+
+[checkpoint]
+interval_steps = 1
+
+[logging]
+interval_steps = 1

@@ -14,6 +14,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -29,9 +32,6 @@ jobs:
       - name: Type checking
         run: uv run --locked pyright
       - name: Tests
-        env:
-          OMP_NUM_THREADS: "1"
-          MKL_NUM_THREADS: "1"
         run: uv run --locked pytest
       - name: Runtime diagnosis
         run: uv run --locked corvusai doctor
@@ -49,5 +49,11 @@ jobs:
         run: uv run --no-sync corvusai train-tokenizer configs/data.toml --corpus artifacts/ci-corpus --output artifacts/ci-tokenizer.json
       - name: Verify installed model inspection
         run: uv run --no-sync corvusai model-info configs/models/transformer.toml
+      - name: Verify installed training
+        run: uv run --no-sync corvusai train configs/training_smoke.toml --model configs/models/training_smoke.toml --corpus artifacts/ci-corpus --tokenizer artifacts/ci-tokenizer.json --output artifacts/ci-train --until-step 1
+      - name: Verify installed resume
+        run: uv run --no-sync corvusai resume artifacts/ci-train/checkpoints/checkpoint_00000001 --corpus artifacts/ci-corpus --tokenizer artifacts/ci-tokenizer.json --output artifacts/ci-resumed
+      - name: Verify installed evaluation
+        run: uv run --no-sync corvusai evaluate artifacts/ci-resumed/checkpoints/checkpoint_00000002 --corpus artifacts/ci-corpus --tokenizer artifacts/ci-tokenizer.json
       - name: Verify authored punctuation
         run: uv run --no-sync python -c "import pathlib, subprocess; paths = subprocess.check_output(['git', 'ls-files'], text=True).splitlines(); bad = [p for p in paths if pathlib.Path(p).suffix in ('.md', '.py', '.toml', '.yml', '.yaml') and any(c in pathlib.Path(p).read_text(encoding='utf-8') for c in (chr(8211), chr(8212)))]; assert not bad, bad"
