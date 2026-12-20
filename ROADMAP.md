@@ -34,12 +34,12 @@ Gate: a small original licensed corpus yields reproducible splits and batches; t
 
 ## Phase 3: Reference model
 
-- [ ] Define a configurable causal Transformer with randomly initialized parameters.
-- [ ] Implement embeddings, masking, positional representation, attention, normalization and feed-forward components.
-- [ ] Evaluate RoPE, RMSNorm, SwiGLU, GQA and efficient attention as explicit configuration or design decisions, not redundant parallel modules.
-- [ ] Establish numerical, gradient and shape tests and a parameter-count check.
+- [x] Define a configurable causal Transformer with randomly initialized parameters.
+- [x] Implement embeddings, masking, positional representation, attention, normalization and feed-forward components.
+- [x] Evaluate RoPE, RMSNorm, SwiGLU, GQA and efficient attention as explicit configuration or design decisions, not redundant parallel modules.
+- [x] Establish numerical, gradient and shape tests and a parameter-count check.
 
-Gate: the model produces finite logits and gradients with correct shapes and causal masking on CPU. No pretrained weights are required.
+Gate: the model produces finite logits and gradients with correct shapes and causal masking on CPU. No pretrained weights are required. Verified by 194 local tests, including integration with the Phase 2 corpus, tokenizer and batch pipeline, plus an installed wheel CLI probe. The default configuration has 11405568 unique parameters.
 
 ## Phase 4: Training and checkpoints
 
