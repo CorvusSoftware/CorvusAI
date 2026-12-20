@@ -1,7 +1,5 @@
 """FP32 rotary positions for adjacent pairs of query and key components."""
 
-import math
-
 import torch
 from torch import nn
 
@@ -13,7 +11,7 @@ class RotaryEmbedding(nn.Module):
         super().__init__()
         if type(head_dim) is not int or head_dim < 2 or head_dim % 2:
             raise ModelError("RoPE requires a positive even head dimension")
-        if not math.isfinite(theta) or not 1 <= theta <= 3.402823466e38:
+        if type(theta) not in (int, float) or not 1 <= theta <= 3.402823466e38:
             raise ModelError("Invalid RoPE base")
         self.head_dim = head_dim
         self.theta = theta

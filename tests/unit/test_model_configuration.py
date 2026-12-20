@@ -37,6 +37,8 @@ def test_reference_model_configuration() -> None:
         {"rms_norm_eps": 0.0},
         {"rms_norm_eps": 1e-100},
         {"initializer_range": float("nan")},
+        {"initializer_range": 1e38},
+        {"initializer_range": 1e10},
         {"initializer_range": 10**400},
         {"attention_dropout": 1.0},
         {"attention_dropout": -0.1},

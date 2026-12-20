@@ -62,6 +62,8 @@ class ModelConfig:
                 raise ConfigurationError(f"{name} must be positive and within FP32 range")
             elif value < 1.175494351e-38:
                 raise ConfigurationError(f"{name} must be at least the minimum normal FP32 value")
+        if self.initializer_range > 1.0:
+            raise ConfigurationError("initializer_range must be at most 1 for the reference model")
         if self.rope_theta < 1.0:
             raise ConfigurationError("rope_theta must be at least 1 for the reference model")
         if type(self.tie_word_embeddings) is not bool:
