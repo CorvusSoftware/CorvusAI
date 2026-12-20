@@ -5,6 +5,7 @@ import sys
 from collections.abc import Sequence
 
 from corvusai.cli.data_commands import prepare_data_command, train_tokenizer_command
+from corvusai.cli.inference_commands import generate_command
 from corvusai.cli.model_commands import model_info_command
 from corvusai.cli.training_commands import evaluate_command, resume_command, train_command
 from corvusai.core.configuration import load_runtime_config
@@ -51,6 +52,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     evaluate.add_argument("checkpoint")
     evaluate.add_argument("--corpus", required=True)
     evaluate.add_argument("--tokenizer", required=True)
+    generate = subcommands.add_parser("generate", help="Generate text from a local model")
+    generate.add_argument("config")
+    generate.add_argument("--checkpoint", required=True)
+    generate.add_argument("--tokenizer", required=True)
+    generate.add_argument("--prompt", required=True)
+    generate.add_argument("--stream", action="store_true")
     args = parser.parse_args(argv)
 
     try:
@@ -94,8 +101,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.output,
                 until_step=args.until_step,
             )
-        else:
+        elif args.command == "evaluate":
             evaluate_command(args.checkpoint, args.corpus, args.tokenizer)
+        else:
+            generate_command(
+                args.config, args.checkpoint, args.tokenizer, args.prompt, stream=args.stream
+            )
     except (CorvusAIError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
