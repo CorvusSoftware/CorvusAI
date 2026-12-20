@@ -43,12 +43,12 @@ Gate: the model produces finite logits and gradients with correct shapes and cau
 
 ## Phase 4: Training and checkpoints
 
-- [ ] Implement the minimal supervised next-token training loop and optimization.
-- [ ] Implement held-out evaluation, metrics and structured run metadata.
-- [ ] Add versioned checkpoint saving, loading and training resume with relevant model, optimizer and random state.
-- [ ] Verify deterministic behavior where supported and document numerical tolerances.
+- [x] Implement the minimal supervised next-token training loop and optimization.
+- [x] Implement held-out evaluation, metrics and structured run metadata.
+- [x] Add versioned checkpoint saving, loading and training resume with relevant model, optimizer and random state.
+- [x] Verify deterministic behavior where supported and document numerical tolerances.
 
-Gate: a tiny reproducible training run reduces loss on a controlled fixture, updates parameters, records held-out loss and resumes from a verified checkpoint. This validates mechanics, not general intelligence.
+Gate: a tiny reproducible training run reduces loss on a controlled fixture, updates parameters, records held-out loss and resumes from a verified checkpoint. Verified by a 40-update controlled CPU loss reduction (5.547433 to 1.043792), exact 40 versus 20+20 resumed state equality on the shipped corpus, and an installed-wheel training, resume and evaluation probe. This validates mechanics, not general intelligence.
 
 ## Phase 5: Inference and end-to-end use
 
