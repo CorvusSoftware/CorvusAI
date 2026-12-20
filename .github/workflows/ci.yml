@@ -29,6 +29,9 @@ jobs:
       - name: Type checking
         run: uv run --locked pyright
       - name: Tests
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
         run: uv run --locked pytest
       - name: Runtime diagnosis
         run: uv run --locked corvusai doctor
@@ -44,5 +47,7 @@ jobs:
         run: uv run --no-sync corvusai prepare-data configs/data.toml --output artifacts/ci-corpus
       - name: Verify installed tokenizer training
         run: uv run --no-sync corvusai train-tokenizer configs/data.toml --corpus artifacts/ci-corpus --output artifacts/ci-tokenizer.json
+      - name: Verify installed model inspection
+        run: uv run --no-sync corvusai model-info configs/models/transformer.toml
       - name: Verify authored punctuation
         run: uv run --no-sync python -c "import pathlib, subprocess; paths = subprocess.check_output(['git', 'ls-files'], text=True).splitlines(); bad = [p for p in paths if pathlib.Path(p).suffix in ('.md', '.py', '.toml', '.yml', '.yaml') and any(c in pathlib.Path(p).read_text(encoding='utf-8') for c in (chr(8211), chr(8212)))]; assert not bad, bad"
