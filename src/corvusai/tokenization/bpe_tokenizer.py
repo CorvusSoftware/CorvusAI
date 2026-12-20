@@ -4,12 +4,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from corvusai.core.errors import TokenizerError
+from corvusai.tokenization.byte_decoder import TokenByteDecoder
 from corvusai.tokenization.vocabulary import (
-    BASE_VOCAB_SIZE,
     BOS_ID,
     BYTE_OFFSET,
     EOS_ID,
-    SPECIAL_TOKENS,
     Vocabulary,
 )
 
@@ -67,32 +66,14 @@ class BPETokenizer:
         skip_special_tokens: bool = False,
         max_output_bytes: int = 16 * 1024 * 1024,
     ) -> str:
-        if type(max_output_bytes) is not int or max_output_bytes < 0:
-            raise TokenizerError("Invalid decode byte budget")
-        # Saturated lengths reject exponentially expanding merge trees before allocation.
-        lengths = [0 if skip_special_tokens else len(value) for value in SPECIAL_TOKENS]
-        lengths.extend([1] * (BASE_VOCAB_SIZE - BYTE_OFFSET))
-        for left, right in self.vocabulary.merges:
-            lengths.append(min(max_output_bytes + 1, lengths[left] + lengths[right]))
-        # Keep the vocabulary compact; expand merge trees iteratively only for used tokens.
+        decoder = TokenByteDecoder(
+            self.vocabulary,
+            skip_special_tokens=skip_special_tokens,
+            max_output_bytes=max_output_bytes,
+        )
         output = bytearray()
         for token in tokens:
-            if type(token) is not int or not 0 <= token < self.vocabulary.size:
-                raise TokenizerError("Unknown token ID")
-            if lengths[token] > max_output_bytes - len(output):
-                raise TokenizerError("Decode output exceeds byte budget")
-            if token < BYTE_OFFSET:
-                if not skip_special_tokens:
-                    output.extend(SPECIAL_TOKENS[token].encode())
-                continue
-            stack = [token]
-            while stack:
-                current = stack.pop()
-                if current < BASE_VOCAB_SIZE:
-                    output.append(current - BYTE_OFFSET)
-                else:
-                    left, right = self.vocabulary.merges[current - BASE_VOCAB_SIZE]
-                    stack.extend((right, left))
+            output.extend(decoder.expand(token))
         try:
             return output.decode("utf-8")
         except UnicodeError as exc:

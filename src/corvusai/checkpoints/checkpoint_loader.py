@@ -19,6 +19,7 @@ from corvusai.checkpoints.checkpoint_metadata import (
     require_fields,
     validate_boundary,
 )
+from corvusai.checkpoints.model_loader import restore_model_parameters
 from corvusai.checkpoints.optimizer_state import import_optimizer
 from corvusai.core.errors import CheckpointError, CorvusAIError
 from corvusai.models.configuration import ModelConfig
@@ -80,28 +81,6 @@ def _torch_rng(tensors: dict[str, torch.Tensor]) -> torch.Tensor:
     return value.clone()
 
 
-def _load_model(config: ModelConfig, tensors: dict[str, torch.Tensor]) -> CausalTransformer:
-    # Validate tensor count before constructing potentially large model configurations.
-    if sum(value.numel() for value in tensors.values()) != config.expected_parameter_count():
-        raise CheckpointError("Checkpoint model parameter count mismatch")
-    model = CausalTransformer(config)
-    parameters = dict(model.named_parameters())
-    if set(tensors) != set(parameters):
-        raise CheckpointError("Unexpected model parameter names")
-    with torch.no_grad():
-        for name, parameter in parameters.items():
-            value = tensors[name]
-            if (
-                value.shape != parameter.shape
-                or value.dtype != torch.float32
-                or value.device.type != "cpu"
-                or not torch.isfinite(value).all().item()
-            ):
-                raise CheckpointError(f"Invalid model parameter {name}")
-            parameter.copy_(value)
-    return model
-
-
 def load_checkpoint(
     path: str | Path,
     *,
@@ -128,7 +107,7 @@ def load_checkpoint(
             raise CheckpointError("Training context exceeds model context")
         python_rng = _python_rng(metadata["python_rng"])
         torch_rng = _torch_rng(load(read_payload(directory, manifest, "rng.safetensors")))
-        model = _load_model(
+        model = restore_model_parameters(
             model_config, load(read_payload(directory, manifest, "model.safetensors"))
         )
         optimizer = create_optimizer(model, training_config)

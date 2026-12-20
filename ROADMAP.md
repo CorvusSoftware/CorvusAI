@@ -52,12 +52,12 @@ Gate: a tiny reproducible training run reduces loss on a controlled fixture, upd
 
 ## Phase 5: Inference and end-to-end use
 
-- [ ] Implement validated model restoration and autoregressive generation.
-- [ ] Implement deterministic greedy decoding first, then justified sampling modes.
-- [ ] Introduce KV cache only with a reference-equivalence test.
-- [ ] Document a complete local procedure and runnable minimal example.
+- [x] Implement validated model restoration and autoregressive generation.
+- [x] Implement deterministic greedy decoding first, then justified sampling modes.
+- [x] Introduce KV cache only with a reference-equivalence test.
+- [x] Document a complete local procedure and runnable minimal example.
 
-Gate: a fresh CPU run prepares data, trains a new model, saves and reloads a checkpoint and generates output through public APIs without an external AI service.
+Gate: a fresh CPU run prepares data, trains a new model, saves and reloads a checkpoint and generates output through public APIs without an external AI service. Verified by 303 CPU tests, including the complete local pipeline, and an installed-wheel generation probe with identical full and streaming output (14 tokens, 42 UTF-8 bytes). The cache has numerical parity tests against the uncached reference. This verifies generation mechanics, not language quality or performance.
 
 ## Phase 6: Performance and portability
 

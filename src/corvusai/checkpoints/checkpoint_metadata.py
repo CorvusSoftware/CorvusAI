@@ -101,10 +101,17 @@ def write_manifest(path: Path, fingerprints: Mapping[str, str]) -> None:
     )
 
 
-def load_manifest(path: Path, fingerprints: Mapping[str, str] | None) -> dict[str, Any]:
+def load_manifest(
+    path: Path,
+    fingerprints: Mapping[str, str] | None,
+    *,
+    model_only: bool = False,
+) -> dict[str, Any]:
     if path.is_symlink() or not path.is_dir():
         raise CheckpointError("Expected a regular checkpoint directory")
-    if {entry.name for entry in path.iterdir()} != {*PAYLOADS, MANIFEST}:
+    names = {entry.name for entry in path.iterdir()}
+    required = {"model.safetensors", "model_config.json"} if model_only else set(PAYLOADS)
+    if not required | {MANIFEST} <= names <= {*PAYLOADS, MANIFEST}:
         raise CheckpointError("Checkpoint contains missing or unexpected files")
     manifest_path = path / MANIFEST
     _regular_file(manifest_path)
@@ -120,7 +127,8 @@ def load_manifest(path: Path, fingerprints: Mapping[str, str] | None) -> dict[st
     actual_environment = environment()
     recorded = require_fields(manifest["environment"], set(actual_environment), "environment")
     if any(
-        type(recorded[k]) is not type(v) or recorded[k] != v for k, v in actual_environment.items()
+        type(recorded[k]) is not type(v) or (not model_only and recorded[k] != v)
+        for k, v in actual_environment.items()
     ):
         raise CheckpointError("Checkpoint requires the recorded software and CPU environment")
     actual = validate_fingerprints(manifest["fingerprints"])
@@ -135,6 +143,8 @@ def load_manifest(path: Path, fingerprints: Mapping[str, str] | None) -> dict[st
             or not _digest_valid(entry["sha256"])
         ):
             raise CheckpointError(f"Invalid file size or SHA256 for {name}")
+        if name not in required:
+            continue
         _regular_file(path / name)
         if (path / name).stat().st_size != entry["size"]:
             raise CheckpointError(f"Invalid checkpoint file size: {name}")

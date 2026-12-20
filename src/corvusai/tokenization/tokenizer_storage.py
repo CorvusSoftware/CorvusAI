@@ -34,9 +34,10 @@ def save_tokenizer(tokenizer: BPETokenizer, output: str | Path) -> None:
         raise TokenizerError(f"Cannot save tokenizer: {exc}") from exc
 
 
-def load_tokenizer(path: str | Path) -> BPETokenizer:
+def parse_tokenizer(raw: bytes) -> BPETokenizer:
+    """Parse the same bytes whose integrity may already have been verified."""
     try:
-        value = decode_json(Path(path).read_bytes())
+        value = decode_json(raw)
         if not isinstance(value, dict) or set(value) != {
             "schema_version",
             "algorithm",
@@ -62,4 +63,11 @@ def load_tokenizer(path: str | Path) -> BPETokenizer:
             raise TokenizerError("Tokenizer vocabulary size mismatch")
         return BPETokenizer(vocabulary, value["target_vocab_size"])
     except (OSError, ValueError, RecursionError) as exc:
+        raise TokenizerError(f"Cannot load tokenizer: {exc}") from exc
+
+
+def load_tokenizer(path: str | Path) -> BPETokenizer:
+    try:
+        return parse_tokenizer(Path(path).read_bytes())
+    except OSError as exc:
         raise TokenizerError(f"Cannot load tokenizer: {exc}") from exc

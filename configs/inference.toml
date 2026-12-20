@@ -1,0 +1,13 @@
+[inference]
+device = "cpu"
+precision = "float32"
+use_kv_cache = true
+
+[generation]
+strategy = "greedy"
+temperature = 0.8
+top_k = 40
+top_p = 0.95
+max_new_tokens = 128
+seed = 42
+max_output_bytes = 16777216

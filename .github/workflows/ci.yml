@@ -55,5 +55,9 @@ jobs:
         run: uv run --no-sync corvusai resume artifacts/ci-train/checkpoints/checkpoint_00000001 --corpus artifacts/ci-corpus --tokenizer artifacts/ci-tokenizer.json --output artifacts/ci-resumed
       - name: Verify installed evaluation
         run: uv run --no-sync corvusai evaluate artifacts/ci-resumed/checkpoints/checkpoint_00000002 --corpus artifacts/ci-corpus --tokenizer artifacts/ci-tokenizer.json
+      - name: Verify installed generation
+        run: uv run --no-sync corvusai generate configs/inference.toml --checkpoint artifacts/ci-resumed/checkpoints/checkpoint_00000002 --tokenizer artifacts/ci-tokenizer.json --prompt "a"
+      - name: Verify installed streaming
+        run: uv run --no-sync corvusai generate configs/inference.toml --checkpoint artifacts/ci-resumed/checkpoints/checkpoint_00000002 --tokenizer artifacts/ci-tokenizer.json --prompt "a" --stream
       - name: Verify authored punctuation
         run: uv run --no-sync python -c "import pathlib, subprocess; paths = subprocess.check_output(['git', 'ls-files'], text=True).splitlines(); bad = [p for p in paths if pathlib.Path(p).suffix in ('.md', '.py', '.toml', '.yml', '.yaml') and any(c in pathlib.Path(p).read_text(encoding='utf-8') for c in (chr(8211), chr(8212)))]; assert not bad, bad"

@@ -1,15 +1,22 @@
 """Configurable causal Transformer initialized entirely from scratch."""
 
+from typing import cast
+
 import torch
 from torch import nn
 
 from corvusai.core.errors import ModelError
-from corvusai.models.components.attention_mask import build_attention_mask
+from corvusai.models.components.attention_mask import (
+    build_attention_mask,
+    build_cached_attention_mask,
+)
+from corvusai.models.components.kv_cache import KVCache, LayerKV
 from corvusai.models.components.rms_norm import RMSNorm
 from corvusai.models.components.token_embedding import TokenEmbedding
 from corvusai.models.configuration import ModelConfig
 from corvusai.models.initialization import seeded_cpu_initialization
 from corvusai.models.transformer.transformer_block import TransformerBlock
+from corvusai.tokenization.vocabulary import PAD_ID
 
 
 class CausalTransformer(nn.Module):
@@ -59,3 +66,37 @@ class CausalTransformer(nn.Module):
             hidden = block(hidden, allowed)
         logits = self.lm_head(self.final_norm(hidden))
         return logits.masked_fill(~valid[..., None], 0.0)
+
+    @torch.no_grad()
+    def forward_cached(self, input_ids: torch.Tensor, cache: KVCache) -> torch.Tensor:
+        """Evaluate one unpadded CPU sequence chunk, returning only its logits."""
+        if any(module.training for module in self.modules()):
+            raise ModelError("Cached forward requires evaluation mode")
+        if (
+            not isinstance(cache, KVCache)
+            or input_ids.ndim != 2
+            or input_ids.shape[0] != 1
+            or not input_ids.numel()
+            or input_ids.dtype != torch.long
+            or input_ids.device.type != "cpu"
+            or bool((input_ids == PAD_ID).any())
+        ):
+            raise ModelError("Cached forward expects unpadded batch-one CPU long token IDs")
+        if any(
+            parameter.dtype != torch.float32 or parameter.device.type != "cpu"
+            for parameter in self.parameters()
+        ):
+            raise ModelError("Reference model requires CPU FP32 parameters")
+        length = input_ids.shape[1]
+        cache.begin(self, self.config, length)
+        allowed = build_cached_attention_mask(length, cache.length)
+        hidden = self.token_embedding(input_ids)
+        layers: list[LayerKV] = []
+        for index, block in enumerate(self.blocks):
+            hidden, current = cast(TransformerBlock, block).forward_cached(
+                hidden, allowed, cache.layer(index)
+            )
+            layers.append(current)
+        logits = self.lm_head(self.final_norm(hidden))
+        cache.commit(self, tuple(layers), length)
+        return logits
