@@ -1,0 +1,44 @@
+name: Phase 1 CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          version: "0.13.15"
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Lint
+        run: uv run --locked ruff check .
+      - name: Formatting
+        run: uv run --locked ruff format --check .
+      - name: Type checking
+        run: uv run --locked pyright
+      - name: Tests
+        run: uv run --locked pytest
+      - name: Runtime diagnosis
+        run: uv run --locked corvusai doctor
+      - name: Configuration validation
+        run: uv run --locked corvusai validate configs/runtime.toml
+      - name: Build distribution
+        run: uv build
+      - name: Install and exercise wheel
+        run: uv run --no-sync python -c "from pathlib import Path; import subprocess; subprocess.run(['uv', 'pip', 'install', '--reinstall', '--no-deps', str(next(Path('dist').glob('*.whl')))], check=True)"
+      - name: Verify installed CLI
+        run: uv run --no-sync corvusai doctor
+      - name: Verify authored punctuation
+        run: uv run --no-sync python -c "import pathlib, subprocess; paths = subprocess.check_output(['git', 'ls-files'], text=True).splitlines(); bad = [p for p in paths if pathlib.Path(p).suffix in ('.md', '.py', '.toml', '.yml', '.yaml') and any(c in pathlib.Path(p).read_text(encoding='utf-8') for c in (chr(8211), chr(8212)))]; assert not bad, bad"
