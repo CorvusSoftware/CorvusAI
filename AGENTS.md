@@ -30,7 +30,7 @@ The initial skeleton is deliberately empty. Each directory is reserved for its d
 | `.github/workflows/` | Automated quality checks and platform verification. |
 | `src/` | Python source root. |
 | `src/corvusai/` | Public Python package and composition of the framework. |
-| `src/corvusai/cli/` | Command parsing and presentation of public runtime, data and model inspection operations. |
+| `src/corvusai/cli/` | Command parsing and presentation of public runtime, data, model inspection, training, resume and evaluation operations. |
 | `src/corvusai/core/` | Shared domain contracts, typed configuration primitives and errors. |
 | `src/corvusai/runtime/` | Device selection, precision policy and backend execution capabilities. |
 | `src/corvusai/data/` | Data pipeline contracts and coordination. |

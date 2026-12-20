@@ -1,0 +1,10 @@
+# Small reference model for the included corpus and installed CLI smoke test.
+[model]
+vocab_size = 370
+num_layers = 1
+hidden_size = 16
+num_attention_heads = 2
+num_key_value_heads = 1
+intermediate_size = 32
+max_sequence_length = 16
+attention_dropout = 0.1
