@@ -8,8 +8,8 @@ from corvusai.core.errors import InferenceError
 from corvusai.inference.configuration import InferenceConfig
 from corvusai.inference.generation_state import StopReason
 from corvusai.inference.sampling import select_token
+from corvusai.inference.stopping_criteria import stop_reason
 from corvusai.models.transformer.causal_transformer import CausalTransformer
-from corvusai.tokenization.vocabulary import EOS_ID
 
 
 def generate_tokens(
@@ -31,16 +31,22 @@ def generate_tokens(
         raise InferenceError("Invalid prompt token sequence or model is not in evaluation mode")
     tokens = list(prompt_ids)
     rng = torch.Generator(device="cpu").manual_seed(config.seed)
-    for _ in range(config.max_new_tokens):
-        if len(tokens) == context:
-            yield None, "context_limit"
+    last_token = None
+    while True:
+        reason = stop_reason(
+            last_token=last_token,
+            prompt_tokens=len(prompt_ids),
+            generated_tokens=len(tokens) - len(prompt_ids),
+            context_length=context,
+            max_new_tokens=config.max_new_tokens,
+        )
+        if reason is not None:
+            yield None, reason
             return
+        if model.training:
+            raise InferenceError("Model changed to training mode during generation")
         with torch.inference_mode():
             logits = model(torch.tensor([tokens], dtype=torch.long, device="cpu"))[0, -1]
-            token = select_token(logits, config, rng)
-        tokens.append(token)
-        yield token, None
-        if token == EOS_ID:
-            yield None, "eos"
-            return
-    yield None, "context_limit" if len(tokens) == context else "max_new_tokens"
+            last_token = select_token(logits, config, rng)
+        tokens.append(last_token)
+        yield last_token, None
