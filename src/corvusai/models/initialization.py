@@ -10,5 +10,5 @@ import torch
 def seeded_cpu_initialization(seed: int) -> Iterator[None]:
     # Only the CPU generator is seeded; no accelerator is initialized.
     with torch.random.fork_rng(devices=[]):
-        torch.random.default_generator.manual_seed(seed)
+        torch.set_rng_state(torch.Generator(device="cpu").manual_seed(seed).get_state())
         yield
