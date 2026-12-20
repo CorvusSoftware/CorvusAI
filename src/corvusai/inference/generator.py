@@ -7,22 +7,9 @@ import torch
 from corvusai.core.errors import InferenceError
 from corvusai.inference.configuration import InferenceConfig
 from corvusai.inference.generation_state import StopReason
+from corvusai.inference.sampling import select_token
 from corvusai.models.transformer.causal_transformer import CausalTransformer
-from corvusai.tokenization.vocabulary import BOS_ID, EOS_ID, PAD_ID, UNK_ID
-
-
-def greedy_token(logits: torch.Tensor) -> int:
-    if (
-        logits.ndim != 1
-        or logits.dtype != torch.float32
-        or logits.device.type != "cpu"
-        or logits.numel() <= UNK_ID
-        or not bool(torch.isfinite(logits).all())
-    ):
-        raise InferenceError("Expected finite CPU FP32 vocabulary logits")
-    scores = logits.clone()
-    scores[[PAD_ID, BOS_ID, UNK_ID]] = -torch.inf
-    return int(torch.argmax(scores).item())
+from corvusai.tokenization.vocabulary import EOS_ID
 
 
 def generate_tokens(
@@ -43,13 +30,14 @@ def generate_tokens(
     ):
         raise InferenceError("Invalid prompt token sequence or model is not in evaluation mode")
     tokens = list(prompt_ids)
+    rng = torch.Generator(device="cpu").manual_seed(config.seed)
     for _ in range(config.max_new_tokens):
         if len(tokens) == context:
             yield None, "context_limit"
             return
         with torch.inference_mode():
             logits = model(torch.tensor([tokens], dtype=torch.long, device="cpu"))[0, -1]
-            token = greedy_token(logits)
+            token = select_token(logits, config, rng)
         tokens.append(token)
         yield token, None
         if token == EOS_ID:

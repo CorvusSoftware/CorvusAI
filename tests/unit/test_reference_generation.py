@@ -5,8 +5,9 @@ import torch
 
 from corvusai.core.errors import InferenceError
 from corvusai.inference.configuration import InferenceConfig
-from corvusai.inference.generator import generate_tokens, greedy_token
+from corvusai.inference.generator import generate_tokens
 from corvusai.inference.inference_engine import InferenceEngine
+from corvusai.inference.sampling import greedy_token
 from corvusai.models.configuration import ModelConfig
 from corvusai.models.transformer.causal_transformer import CausalTransformer
 from corvusai.tokenization.bpe_tokenizer import BPETokenizer
