@@ -11,6 +11,7 @@ requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = [
+    "numpy>=1.26,<3",
     "safetensors>=0.5,<1",
     "torch>=2.6,<3",
 ]
