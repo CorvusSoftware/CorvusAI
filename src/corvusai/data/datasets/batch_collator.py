@@ -40,7 +40,7 @@ class BatchCollator:
                 not 0 < length <= self.sequence_length
                 or len(sample.labels) != length
                 or any(
-                    type(token) is not int or token <= PAD_ID
+                    type(token) is not int or not PAD_ID < token < 2**63
                     for token in sample.input_ids + sample.labels
                 )
                 or sample.input_ids[1:] != sample.labels[:-1]

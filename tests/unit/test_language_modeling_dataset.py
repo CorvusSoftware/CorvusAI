@@ -44,6 +44,7 @@ def test_real_dataloader_and_padding() -> None:
         [SequenceSample((1,), ())],
         [SequenceSample((1, 2), (3, 4))],
         [SequenceSample((0,), (2,))],
+        [SequenceSample((2**64,), (2,))],
         [SequenceSample((1, 2, 3), (2, 3, 4))],
     ],
 )

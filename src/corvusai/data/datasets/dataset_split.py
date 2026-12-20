@@ -18,7 +18,7 @@ class CorpusSplits:
 
 
 def split_documents(
-    documents: Iterable[Document], split: SplitConfig = SplitConfig(), seed: int = 42
+    documents: Iterable[Document], split: SplitConfig | None = None, seed: int = 42
 ) -> CorpusSplits:
     if type(seed) is not int or not 0 <= seed < 2**64:
         raise DataError("Seed must be an unsigned 64-bit integer")
@@ -34,6 +34,7 @@ def split_documents(
         docs,
         key=lambda doc: (sha256(prefix + bytes.fromhex(doc.text_sha256)).digest(), doc.text_sha256),
     )
+    split = split if split is not None else SplitConfig()
     weights = (split.train, split.validation, split.test)
     products = [len(docs) * value for value in weights]
     counts = [value // 100 for value in products]

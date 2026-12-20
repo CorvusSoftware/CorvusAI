@@ -48,3 +48,18 @@ def test_duplicate_json_key(tmp_path: Path) -> None:
     path.write_text('{"schema_version":1,"schema_version":2}')
     with pytest.raises(TokenizerError):
         load_tokenizer(path)
+
+
+def test_decode_amplification_is_bounded(tmp_path: Path) -> None:
+    path = tmp_path / "amplification.json"
+    save_tokenizer(train_tokenizer(["aaa"]), path)
+    artifact = json.loads(path.read_text())
+    artifact["merges"] = [[101, 101]] + [[i, i] for i in range(260, 289)]
+    artifact["vocab_size"] = 290
+    path.write_text(json.dumps(artifact))
+    tokenizer = load_tokenizer(path)
+    with pytest.raises(TokenizerError, match="byte budget"):
+        tokenizer.decode([289])
+    with pytest.raises(TokenizerError, match="byte budget"):
+        tokenizer.decode([101, 101], max_output_bytes=1)
+    assert tokenizer.decode([101, 101], max_output_bytes=2) == "aa"
