@@ -16,7 +16,11 @@ class RotaryEmbedding(nn.Module):
         self.head_dim = head_dim
         self.theta = theta
 
-    def forward(self, query: torch.Tensor, key: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(
+        self, query: torch.Tensor, key: torch.Tensor, *, position_offset: int = 0
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        if type(position_offset) is not int or position_offset < 0:
+            raise ModelError("Invalid RoPE position offset")
         if (
             query.ndim != 4
             or key.ndim != 4
@@ -33,7 +37,12 @@ class RotaryEmbedding(nn.Module):
             raise ModelError("Invalid RoPE FP32 query or key shape, dtype or device")
         powers = torch.arange(0, self.head_dim, 2, dtype=torch.float32, device=query.device)
         frequencies = self.theta ** (-powers / self.head_dim)
-        positions = torch.arange(query.shape[2], dtype=torch.float32, device=query.device)
+        positions = torch.arange(
+            position_offset,
+            position_offset + query.shape[2],
+            dtype=torch.float32,
+            device=query.device,
+        )
         angles = torch.outer(positions, frequencies)
         cos = angles.cos()[None, None, :, :]
         sin = angles.sin()[None, None, :, :]

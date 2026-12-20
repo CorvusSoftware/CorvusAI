@@ -9,6 +9,7 @@ from corvusai.inference.configuration import InferenceConfig
 from corvusai.inference.generation_state import StopReason
 from corvusai.inference.sampling import select_token
 from corvusai.inference.stopping_criteria import stop_reason
+from corvusai.models.components.kv_cache import KVCache
 from corvusai.models.transformer.causal_transformer import CausalTransformer
 
 
@@ -31,6 +32,11 @@ def generate_tokens(
         raise InferenceError("Invalid prompt token sequence or model is not in evaluation mode")
     tokens = list(prompt_ids)
     rng = torch.Generator(device="cpu").manual_seed(config.seed)
+    cache = (
+        KVCache(model.config, min(context, len(tokens) + config.max_new_tokens))
+        if config.use_kv_cache
+        else None
+    )
     last_token = None
     while True:
         reason = stop_reason(
@@ -46,7 +52,11 @@ def generate_tokens(
         if model.training:
             raise InferenceError("Model changed to training mode during generation")
         with torch.inference_mode():
-            logits = model(torch.tensor([tokens], dtype=torch.long, device="cpu"))[0, -1]
+            if cache is None:
+                logits = model(torch.tensor([tokens], dtype=torch.long, device="cpu"))[0, -1]
+            else:
+                chunk = torch.tensor([tokens[cache.length :]], dtype=torch.long, device="cpu")
+                logits = model.forward_cached(chunk, cache)[0, -1]
             last_token = select_token(logits, config, rng)
         tokens.append(last_token)
         yield last_token, None

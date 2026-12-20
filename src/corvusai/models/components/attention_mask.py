@@ -28,3 +28,12 @@ def build_attention_mask(
     # Mask keys, not padded queries: every row has at least one valid causal key.
     # The model zeroes final logits for padded queries.
     return valid, causal[None, None, :, :] & valid[:, None, None, :]
+
+
+def build_cached_attention_mask(length: int, offset: int) -> torch.Tensor:
+    """Allow absolute key positions no later than their query position."""
+    if type(length) is not int or length < 1 or type(offset) is not int or offset < 0:
+        raise ModelError("Invalid cached attention positions")
+    queries = torch.arange(offset, offset + length, device="cpu")
+    keys = torch.arange(offset + length, device="cpu")
+    return (keys[None, :] <= queries[:, None])[None, None, :, :]

@@ -59,3 +59,23 @@ def test_reference_generation_uses_real_model_and_does_not_mutate() -> None:
     assert list(generate_tokens(model, [1] * 8, config)) == [(None, "context_limit")]
     with pytest.raises(InferenceError):
         list(generate_tokens(model, [1] * 9, replace(config, max_new_tokens=1)))
+
+
+def test_cached_generation_matches_reference_and_uses_incremental_chunks(monkeypatch) -> None:
+    model = model_fixture()
+    config = InferenceConfig(max_new_tokens=5, use_kv_cache=False)
+    prompt = [1, 101]
+    expected = list(generate_tokens(model, prompt, config))
+    chunks = []
+    forward = model.forward_cached
+
+    def track(ids, cache):
+        chunks.append(ids.shape[1])
+        return forward(ids, cache)
+
+    monkeypatch.setattr(model, "forward_cached", track)
+    actual = list(generate_tokens(model, prompt, replace(config, use_kv_cache=True)))
+    assert actual == expected
+    assert chunks[0] == len(prompt)
+    assert all(length == 1 for length in chunks[1:])
+    assert len(chunks) == len([event for event in actual if event[0] is not None])
