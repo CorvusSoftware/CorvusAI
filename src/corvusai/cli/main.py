@@ -4,6 +4,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
+from corvusai.cli.data_commands import prepare_data_command, train_tokenizer_command
 from corvusai.core.configuration import load_runtime_config
 from corvusai.core.errors import CorvusAIError
 from corvusai.runtime.device import device_backend, resolve_device
@@ -12,11 +13,20 @@ from corvusai.runtime.precision import resolve_precision
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="corvusai", description="CorvusAI runtime tools")
+    parser = argparse.ArgumentParser(prog="corvusai", description="CorvusAI framework tools")
     subcommands = parser.add_subparsers(dest="command", required=True)
     subcommands.add_parser("doctor", help="Inspect the environment and test CPU calculation")
     validate = subcommands.add_parser("validate", help="Validate a runtime TOML configuration")
     validate.add_argument("path")
+    prepare = subcommands.add_parser("prepare-data", help="Prepare local corpus splits")
+    prepare.add_argument("config")
+    prepare.add_argument("--output", required=True)
+    train = subcommands.add_parser(
+        "train-tokenizer", help="Train a tokenizer on the training split"
+    )
+    train.add_argument("config")
+    train.add_argument("--corpus", required=True)
+    train.add_argument("--output", required=True)
     args = parser.parse_args(argv)
 
     try:
@@ -29,7 +39,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Reference device: {report.selected_device} ({report.backend})")
             print(f"Reference precision: {report.precision}")
             print("CPU tensor probe: PASS")
-        else:
+        elif args.command == "validate":
             config = load_runtime_config(args.path)
             device = resolve_device(config.device)
             dtype = resolve_precision(config.precision, device)
@@ -37,6 +47,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Precision: {str(dtype).removeprefix('torch.')}")
             print(f"Seed: {config.seed}")
             print("Runtime configuration: valid")
+        elif args.command == "prepare-data":
+            prepare_data_command(args.config, args.output)
+        else:
+            train_tokenizer_command(args.config, args.corpus, args.output)
     except (CorvusAIError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

@@ -1,0 +1,22 @@
+[data]
+seed = 42
+
+[data.split]
+train = 90
+validation = 5
+test = 5
+
+[tokenizer]
+algorithm = "byte_level_bpe"
+vocab_size = 32768
+min_frequency = 2
+
+[dataset]
+sequence_length = 512
+batch_size = 8
+
+[[sources]]
+id = "original_corpus"
+path = "../examples/corpus.jsonl"
+format = "jsonl"
+license = "Apache-2.0"
