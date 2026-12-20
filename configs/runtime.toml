@@ -1,0 +1,4 @@
+[runtime]
+device = "cpu"
+precision = "float32"
+seed = 42

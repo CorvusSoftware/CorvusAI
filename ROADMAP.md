@@ -13,11 +13,13 @@ Gate: all documented paths exist, no implementation files are introduced, and pr
 
 ## Phase 1: Technical foundation
 
-- [ ] Record decisions for Python and PyTorch versions, dependency policy, model artifact format, supported platforms and licensing.
-- [ ] Add a minimal package configuration and development tooling with repeatable installation.
-- [ ] Define typed model, data, training and runtime contracts.
-- [ ] Establish a CPU reference path, descriptive errors and validated configuration.
-- [ ] Establish formatting, linting and unit test commands.
+- [x] Record decisions for Python and PyTorch versions, dependency policy, model artifact format, supported platforms and licensing.
+- [x] Add a minimal package configuration and development tooling with repeatable installation.
+- [x] Define typed runtime configuration and diagnostics contracts. Model, data and training contracts belong to their respective implementation phases; do not introduce unused interfaces.
+- [x] Establish a CPU reference path, descriptive errors and validated configuration.
+- [x] Establish formatting, linting, type checking and unit test commands.
+- [x] Implement the runtime doctor and configuration validation CLI.
+- [x] Verify the complete CPU CI matrix on Linux, Windows and macOS.
 
 Gate: a clean environment can install the package, import its public entry point and run verified tests. Unsupported device and invalid configuration cases fail clearly.
 
