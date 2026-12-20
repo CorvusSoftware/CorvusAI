@@ -21,7 +21,8 @@ in that order. Top-K zero and top-P one disable their respective filters.
 PAD, BOS and UNK cannot be generated; EOS can. A request-local CPU generator
 is initialized from the configured seed. Reproducibility is scoped to the
 same weights, tokenizer, runtime, configuration and cache path, not every
-platform or future PyTorch version.
+platform or future PyTorch version. Model parameters and module modes must
+remain fixed during a request. Concurrent model mutation is unsupported.
 
 The prompt receives BOS and is not echoed. A prompt longer than the context
 is rejected without truncation. An exactly full prompt yields no new tokens.

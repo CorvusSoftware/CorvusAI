@@ -8,7 +8,7 @@ from corvusai.inference.streaming import stream_tokens
 from corvusai.models.configuration import ModelConfig
 from corvusai.models.transformer.causal_transformer import CausalTransformer
 from corvusai.tokenization.bpe_tokenizer import BPETokenizer
-from corvusai.tokenization.vocabulary import BYTE_OFFSET, Vocabulary
+from corvusai.tokenization.vocabulary import BYTE_OFFSET, EOS_ID, Vocabulary
 
 
 def test_split_unicode_and_terminal_flush() -> None:
@@ -70,3 +70,36 @@ def test_full_matches_stream_seeded_and_no_grad_leak(cache: bool) -> None:
     assert chunks[-1].stop_reason == result.stop_reason
     assert result.prompt_tokens == 1
     assert result.generated_tokens > 0
+
+
+@pytest.mark.parametrize("cache", [False, True])
+def test_partial_training_mode_rejected(cache: bool) -> None:
+    model = CausalTransformer(
+        ModelConfig(
+            vocab_size=260,
+            num_layers=1,
+            hidden_size=8,
+            num_attention_heads=2,
+            num_key_value_heads=1,
+            intermediate_size=16,
+            max_sequence_length=8,
+            attention_dropout=0.9,
+        )
+    )
+    engine = InferenceEngine(
+        model, BPETokenizer(), InferenceConfig(use_kv_cache=cache, max_new_tokens=4)
+    )
+    model.blocks[0].train()
+    state = torch.get_rng_state().clone()
+    with pytest.raises(InferenceError, match="evaluation mode"):
+        engine.generate("")
+    assert torch.equal(torch.get_rng_state(), state)
+    model.eval()
+    stream = engine.stream("")
+    first = next(stream)
+    assert first.token_id is not None
+    assert first.token_id != EOS_ID
+    model.blocks[0].train()
+    with pytest.raises(InferenceError, match="training mode"):
+        next(stream)
+    assert torch.equal(torch.get_rng_state(), state)

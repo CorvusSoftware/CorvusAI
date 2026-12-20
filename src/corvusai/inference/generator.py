@@ -27,7 +27,7 @@ def generate_tokens(
             type(token) is not int or not 0 < token < model.config.vocab_size
             for token in prompt_ids
         )
-        or model.training
+        or any(module.training for module in model.modules())
     ):
         raise InferenceError("Invalid prompt token sequence or model is not in evaluation mode")
     tokens = list(prompt_ids)
@@ -49,7 +49,7 @@ def generate_tokens(
         if reason is not None:
             yield None, reason
             return
-        if model.training:
+        if any(module.training for module in model.modules()):
             raise InferenceError("Model changed to training mode during generation")
         with torch.inference_mode():
             if cache is None:
