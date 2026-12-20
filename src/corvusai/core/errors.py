@@ -27,3 +27,11 @@ class TokenizerError(CorvusAIError):
 
 class ModelError(CorvusAIError):
     """Invalid model input or unsupported reference execution."""
+
+
+class TrainingError(CorvusAIError):
+    """Invalid training state or numerical failure."""
+
+
+class CheckpointError(CorvusAIError):
+    """Invalid or unreadable training checkpoint."""

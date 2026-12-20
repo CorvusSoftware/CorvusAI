@@ -10,7 +10,10 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-dependencies = ["torch>=2.6,<3"]
+dependencies = [
+    "safetensors>=0.5,<1",
+    "torch>=2.6,<3",
+]
 
 [project.scripts]
 corvusai = "corvusai.cli.main:main"
