@@ -12,6 +12,9 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = ["torch>=2.6,<3"]
 
+[project.scripts]
+corvusai = "corvusai.cli.main:main"
+
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1", "pyright>=1.1.400,<2"]
 
