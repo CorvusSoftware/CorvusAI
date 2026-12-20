@@ -35,3 +35,7 @@ class TrainingError(CorvusAIError):
 
 class CheckpointError(CorvusAIError):
     """Invalid or unreadable training checkpoint."""
+
+
+class InferenceError(CorvusAIError):
+    """Invalid generation request or inference state."""
