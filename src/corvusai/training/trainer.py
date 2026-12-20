@@ -39,6 +39,7 @@ class Trainer:
         self.model = model
         self.config = config
         self.state = state if state is not None else TrainingState()
+        self._fresh = state is None
         if (
             config.sequence_length != dataset.sequence_length
             or config.sequence_length > model.config.max_sequence_length
@@ -141,11 +142,12 @@ class Trainer:
             raise TrainingError(
                 "Invalid training target or failed trainer; restart from checkpoint"
             )
-        if self.state.step == 0:
+        if self._fresh and self.state.step == 0:
             torch.set_rng_state(
                 torch.Generator(device="cpu").manual_seed(self.config.seed).get_state()
             )
             random.seed(self.config.seed)
+            self._fresh = False
         try:
             while self.state.step < target:
                 metrics = self._update()

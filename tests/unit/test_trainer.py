@@ -86,3 +86,25 @@ def test_nonboundary_resume_cursor_rejected() -> None:
             optimizer=create_optimizer(model, config),
             state=TrainingState(step=1, epoch=0, offset=0, tokens_seen=4, micro_batches=2),
         )
+
+
+def test_restored_zero_step_does_not_reseed() -> None:
+    import random
+
+    from corvusai.training.optimizer import create_optimizer
+    from corvusai.training.training_state import TrainingState
+
+    model_config, data, config = fixture()
+    model = CausalTransformer(model_config)
+    trainer = Trainer(
+        model,
+        data,
+        config,
+        optimizer=create_optimizer(model, config),
+        state=TrainingState(),
+    )
+    before = torch.get_rng_state().clone()
+    python_before = random.getstate()
+    trainer.run(until_step=0)
+    assert torch.equal(torch.get_rng_state(), before)
+    assert random.getstate() == python_before
