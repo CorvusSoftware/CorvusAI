@@ -19,7 +19,7 @@ Gate: all documented paths exist, no implementation files are introduced, and pr
 - [x] Establish a CPU reference path, descriptive errors and validated configuration.
 - [x] Establish formatting, linting, type checking and unit test commands.
 - [x] Implement the runtime doctor and configuration validation CLI.
-- [ ] Verify the complete CPU CI matrix on Linux, Windows and macOS.
+- [x] Verify the complete CPU CI matrix on Linux, Windows and macOS.
 
 Gate: a clean environment can install the package, import its public entry point and run verified tests. Unsupported device and invalid configuration cases fail clearly.
 
